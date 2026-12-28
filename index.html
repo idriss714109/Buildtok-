@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buildtok Quantum</title>
-  <script src="https://unpkg.com"></script>
   <style>
     body{background:#09090b;color:#fff;font-family:sans-serif;padding:16px;margin:0}
     .box{max-width:460px;margin:auto;background:#121216;border:1px solid #27272a;border-radius:16px;padding:18px}
@@ -77,9 +76,8 @@
 <script>
 var U = ['https://mlmzachqmncpkjshbrfd','supabase','co'].join('.');
 var K = 'sb_publishable_P_uzQDadwzjFiuiSmmgixA_m434ommm';
-var sb = window.supabase.createClient(U, K);
 var W = ["matrix","ledger","titan","anchor","summit","orbit","diamond","phoenix","beacon","golden","harbor","omega","sapphire","compass","pulsar","crystal","photon","prism","nova","quantum","cipher","nebula","zenith","falcon"];
-var words = [], usr = null;
+var words = [], usr = null, sb = null;
 
 function gen(){
   var p = W.slice(), b = document.getElementById('wbox');
@@ -87,10 +85,24 @@ function gen(){
   for(var i=0;i<12;i++){
     var w = p.splice(Math.floor(Math.random()*p.length),1)[0];
     words.push(w);
-    b.innerHTML += '<div>'+(i+1)+'.'+w+'</div>';
+    var d = document.createElement('div');
+    d.textContent = (i+1)+'.'+w;
+    b.appendChild(d);
   }
 }
 gen();
+
+function getSB(){
+  return new Promise(function(ok, no){
+    if(sb) return ok(sb);
+    if(window.supabase){ sb = window.supabase.createClient(U, K); return ok(sb); }
+    var s = document.createElement('script');
+    s.src = ['https://cdn','jsdelivr','net/npm/@supabase/supabase-js@2'].join('.');
+    s.onload = function(){ sb = window.supabase.createClient(U, K); ok(sb); };
+    s.onerror = function(){ no(new Error('Failed to load Supabase SDK')); };
+    document.head.appendChild(s);
+  });
+}
 
 function tab(n){
   [1,2,3].forEach(function(i){
@@ -114,11 +126,12 @@ async function reg(){
     var f=document.getElementById('fn').value.trim(), s=document.getElementById('sn').value.trim(), k=document.getElementById('pk').value;
     if(!f||!s) return st('Enter First Name & Surname');
     st('Creating...');
+    var client = await getSB();
     var h = await h512(words.join(' ')), e = em(h), p = pw(h,k);
-    var r = await sb.auth.signUp({email:e,password:p});
+    var r = await client.auth.signUp({email:e,password:p});
     if(r.error) throw r.error;
     usr = r.data.user;
-    var pr = await sb.from('profiles').upsert({id:usr.id,email:e,phrase_hash:h,first_name:f,surname:s,credits:55});
+    var pr = await client.from('profiles').upsert({id:usr.id,email:e,phrase_hash:h,first_name:f,surname:s,credits:55});
     if(pr.error) throw pr.error;
     localStorage.setItem('bth',h);
     load();
@@ -128,10 +141,11 @@ async function reg(){
 async function log(){
   try{
     st('Unlocking...');
+    var client = await getSB();
     var k=document.getElementById('lpk').value, w=document.getElementById('lw').value.trim().replace(/\s+/g,' ');
     var h = w ? await h512(w) : localStorage.getItem('bth');
     if(!h) return st('Paste 12 words');
-    var r = await sb.auth.signInWithPassword({email:em(h),password:pw(h,k)});
+    var r = await client.auth.signInWithPassword({email:em(h),password:pw(h,k)});
     if(r.error) throw r.error;
     usr = r.data.user; localStorage.setItem('bth',h); load();
   }catch(e){ st('Error: '+e.message); }
@@ -142,12 +156,13 @@ async function rec(){
     var w=document.getElementById('rw').value.trim().replace(/\s+/g,' '), k=document.getElementById('rpk').value;
     if(w.split(' ').length!==12) return st('Enter 12 words');
     st('Recovering...');
+    var client = await getSB();
     var h = await h512(w), e = em(h), p = pw(h,k);
-    var r = await sb.auth.signInWithPassword({email:e,password:p});
+    var r = await client.auth.signInWithPassword({email:e,password:p});
     if(r.error){
       var a = await fetch('/api/recover-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phraseHash:h,newPassword:p})});
       if(!a.ok) throw new Error('Recovery failed');
-      r = await sb.auth.signInWithPassword({email:e,password:p});
+      r = await client.auth.signInWithPassword({email:e,password:p});
       if(r.error) throw r.error;
     }
     usr = r.data.user; localStorage.setItem('bth',h); load();
@@ -155,16 +170,17 @@ async function rec(){
 }
 
 async function load(){
+  var client = await getSB();
   document.getElementById('auth').className='hide';
   document.getElementById('dash').className='';
-  var p = (await sb.from('profiles').select('*').eq('id',usr.id).single()).data;
+  var p = (await client.from('profiles').select('*').eq('id',usr.id).single()).data;
   if(p){
     document.getElementById('uname').textContent = p.first_name+' '+p.surname;
     document.getElementById('mc').textContent = p.credits;
     document.getElementById('efn').value = p.first_name;
     document.getElementById('esn').value = p.surname;
   }
-  var ap = (await sb.from('projects').select('*').eq('user_id',usr.id)).data || [];
+  var ap = (await client.from('projects').select('*').eq('user_id',usr.id)).data || [];
   document.getElementById('apps').innerHTML = ap.map(function(x){
     return '<div class="row" style="margin-top:8px"><span>'+(x.name||'App')+'</span><a style="color:#38bdf8" target="_blank" href="/api/app?id='+x.id+'">Open</a></div>';
   }).join('') || '<small>No apps yet</small>';
@@ -173,21 +189,23 @@ async function load(){
 
 function ed(){ document.getElementById('edbox').classList.toggle('hide'); }
 async function sv(){
+  var client = await getSB();
   var f=document.getElementById('efn').value.trim(), s=document.getElementById('esn').value.trim();
-  await sb.from('profiles').update({first_name:f,surname:s}).eq('id',usr.id);
+  await client.from('profiles').update({first_name:f,surname:s}).eq('id',usr.id);
   document.getElementById('uname').textContent=f+' '+s; ed();
 }
 async function bld(){
+  var client = await getSB();
   var pr=document.getElementById('pr').value.trim(), bs=document.getElementById('bst');
   if(!pr) return; bs.textContent='Building...';
-  var tk=(await sb.auth.getSession()).data.session.access_token;
+  var tk=(await client.auth.getSession()).data.session.access_token;
   var r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({prompt:pr})});
   var d=await r.json();
   bs.textContent = r.ok ? 'Built!' : ('Error: '+d.error);
   if(r.ok){ document.getElementById('pr').value=''; load(); }
 }
-async function out(){ await sb.auth.signOut(); location.reload(); }
-sb.auth.getSession().then(function(r){ if(r.data.session){ usr=r.data.session.user; load(); } });
+async function out(){ var client = await getSB(); await client.auth.signOut(); location.reload(); }
+getSB().then(function(c){ c.auth.getSession().then(function(r){ if(r.data.session){ usr=r.data.session.user; load(); } }); }).catch(function(){});
 </script>
 </body>
 </html>
