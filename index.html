@@ -13,7 +13,7 @@
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .tab { background: #1e1e24; color: #a1a1aa; border: 1px solid #27272a; padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center; }
     .tab.active { background: #6366f1; color: #fff; border-color: #6366f1; }
-    .words-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #09090b; padding: 12px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 10px; font-size: 0.8rem; color: #38bdf8; }
+    .words-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #09090b; padding: 12px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 10px; font-size: 0.8rem; color: #38bdf8; min-height: 60px; }
     input, textarea { width: 100%; background: #18181b; border: 1px solid #27272a; color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.92rem; outline: none; }
     input:focus, textarea:focus { border-color: #6366f1; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-bottom: 10px; }
@@ -38,7 +38,6 @@
       <span class="badge-guard" id="guardBadge">🛡️ AI Guard: Active</span>
     </h1>
 
-    <!-- AUTH VIEW -->
     <div id="authView">
       <div class="tabs">
         <button class="tab active" id="tabCreate" onclick="switchTab('create')">Create Wallet</button>
@@ -46,7 +45,6 @@
         <button class="tab" id="tabRecover" onclick="switchTab('recover')">12-Word Recover</button>
       </div>
 
-      <!-- CREATE TAB -->
       <div id="panelCreate">
         <div class="words-grid" id="seedBox"></div>
         <button class="btn btn-dark" onclick="copyWords()">Copy 12 Words</button>
@@ -56,14 +54,12 @@
         <button class="btn btn-green" onclick="createWallet()">Create (+55 MC)</button>
       </div>
 
-      <!-- SIGN IN TAB -->
       <div id="panelSignIn" class="hidden">
         <input type="password" id="loginPasskey" placeholder="Enter your Passkey (if set)" />
         <textarea id="loginWords" rows="2" placeholder="Or paste your 12-Word Phrase (if no Passkey)"></textarea>
         <button class="btn btn-primary" onclick="signInWallet()">Unlock Wallet</button>
       </div>
 
-      <!-- RECOVER TAB -->
       <div id="panelRecover" class="hidden">
         <textarea id="recoverWords" rows="3" placeholder="Enter your 12-Word Seed Phrase separated by spaces"></textarea>
         <input type="password" id="recoverPasskey" placeholder="New or Existing Passkey (Optional)" />
@@ -73,7 +69,6 @@
       <div class="status" id="authStatus"></div>
     </div>
 
-    <!-- DASHBOARD VIEW -->
     <div id="dashView" class="hidden">
       <div class="card">
         <div class="row-between">
@@ -94,7 +89,6 @@
         </div>
       </div>
 
-      <!-- APP BUILDER -->
       <div class="card">
         <textarea id="appPrompt" rows="3" placeholder="Describe the app you want to build (Costs 5 MC)..."></textarea>
         <button class="btn btn-primary" onclick="buildApp()">Build App ✨ (-5 MC)</button>
@@ -104,7 +98,6 @@
         </div>
       </div>
 
-      <!-- 24/7 AI SECURITY GUARD -->
       <div class="card">
         <div class="row-between">
           <strong style="font-size:0.9rem;color:#4ade80;">🛡️ 24/7 AI Security Guard</strong>
@@ -113,7 +106,6 @@
         <div class="guard-log" id="guardStatus">Monitoring wallet, JWT tokens & live apps in real-time...</div>
       </div>
 
-      <!-- SAVED APPS LIST -->
       <div class="card">
         <strong style="font-size:0.9rem;">📦 My Built Apps</strong>
         <div id="appsList"><p style="font-size:0.8rem;color:#71717a;margin-top:6px;">No apps built yet.</p></div>
@@ -122,24 +114,38 @@
   </div>
 
   <script>
-    const WORD_BANK = [
+    var WORD_BANK = [
       "matrix","ledger","titan","anchor","summit","orbit","diamond","phoenix","beacon","golden","harbor","omega",
       "sapphire","compass","pulsar","crystal","photon","prism","nova","quantum","cipher","nebula","zenith","falcon",
       "vortex","echo","aurora","cobalt","emerald","onyx","shield","vertex","horizon","solstice","quartz","meteor"
     ];
 
-    let sb = null;
-    let currentWords = [];
-    let currentUser = null;
+    var sb = null;
+    var currentWords = [];
+    var currentUser = null;
 
-    // Load Supabase SDK safely without broken URLs
+    function generateWords() {
+      var pool = WORD_BANK.slice();
+      currentWords = [];
+      var box = document.getElementById('seedBox');
+      box.innerHTML = '';
+      for (var i = 0; i < 12; i++) {
+        var idx = Math.floor(Math.random() * pool.length);
+        var w = pool.splice(idx, 1)[0];
+        currentWords.push(w);
+        var item = document.createElement('div');
+        item.textContent = (i + 1) + '.' + w;
+        box.appendChild(item);
+      }
+    }
+
     function loadSupabaseScript() {
-      return new Promise((resolve, reject) => {
+      return new Promise(function(resolve, reject) {
         if (window.supabase) return resolve();
-        const s = document.createElement('script');
+        var s = document.createElement('script');
         s.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
         s.onload = resolve;
-        s.onerror = () => reject(new Error('Failed to load Supabase SDK'));
+        s.onerror = function() { reject(new Error('Failed to load Supabase SDK')); };
         document.head.appendChild(s);
       });
     }
@@ -148,32 +154,21 @@
       generateWords();
       try {
         await loadSupabaseScript();
-        const res = await fetch('/api/config');
-        const cfg = await res.json();
-        const url = cfg.supabaseUrl || cfg.SUPABASE_URL || cfg.url;
-        const key = cfg.supabaseAnonKey || cfg.SUPABASE_ANON_KEY || cfg.key;
+        var res = await fetch('/api/config');
+        var cfg = await res.json();
+        var url = cfg.supabaseUrl || cfg.SUPABASE_URL || cfg.url;
+        var key = cfg.supabaseAnonKey || cfg.SUPABASE_ANON_KEY || cfg.key;
         if (!url || !key) throw new Error('Missing Supabase config from /api/config');
         sb = window.supabase.createClient(url, key);
 
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          currentUser = session.user;
+        var sessionRes = await sb.auth.getSession();
+        if (sessionRes.data && sessionRes.data.session) {
+          currentUser = sessionRes.data.session.user;
           await loadDashboard();
         }
       } catch (err) {
         setStatus('Init Error: ' + err.message);
       }
-    }
-
-    function generateWords() {
-      const pool = [...WORD_BANK];
-      currentWords = [];
-      for (let i = 0; i < 12; i++) {
-        const idx = Math.floor(Math.random() * pool.length);
-        currentWords.push(pool.splice(idx, 1)[0]);
-      }
-      document.getElementById('seedBox').innerHTML = currentWords
-        .map((w, i) => `<div>${i + 1}.${w}</div>`).join('');
     }
 
     function copyWords() {
@@ -182,9 +177,12 @@
     }
 
     function switchTab(tab) {
-      ['create', 'signin', 'recover'].forEach(t => {
-        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-      });
+      var list = ['create', 'signin', 'recover'];
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        var btnId = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(btnId).classList.toggle('active', t === tab);
+      }
       document.getElementById('panelCreate').classList.toggle('hidden', tab !== 'create');
       document.getElementById('panelSignIn').classList.toggle('hidden', tab !== 'signin');
       document.getElementById('panelRecover').classList.toggle('hidden', tab !== 'recover');
@@ -196,45 +194,46 @@
     }
 
     async function sha512(text) {
-      const buf = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text.trim().toLowerCase()));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      var buf = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text.trim().toLowerCase()));
+      var arr = Array.from(new Uint8Array(buf));
+      return arr.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
     }
 
     function deriveShadowEmail(phraseHash) {
-      const domain = ['buildtok', 'quantum'].join('.');
-      return `q_${phraseHash.slice(0, 24)}@${domain}`;
+      var domain = ['buildtok', 'quantum'].join('.');
+      return 'q_' + phraseHash.slice(0, 24) + '@' + domain;
     }
 
     function deriveAuthPassword(phraseHash, passkey) {
-      const cleanKey = (passkey || '').trim();
-      return cleanKey ? `PK_${cleanKey}_${phraseHash.slice(0, 24)}` : `QT_${phraseHash.slice(0, 40)}`;
+      var cleanKey = (passkey || '').trim();
+      return cleanKey ? ('PK_' + cleanKey + '_' + phraseHash.slice(0, 24)) : ('QT_' + phraseHash.slice(0, 40));
     }
 
     async function createWallet() {
       try {
         if (!sb) throw new Error('System still loading, wait 2 seconds.');
-        const firstName = document.getElementById('firstName').value.trim();
-        const surname = document.getElementById('surname').value.trim();
-        const passkey = document.getElementById('createPasskey').value.trim();
+        var firstName = document.getElementById('firstName').value.trim();
+        var surname = document.getElementById('surname').value.trim();
+        var passkey = document.getElementById('createPasskey').value.trim();
 
         if (!firstName || !surname) throw new Error('Enter First Name and Surname.');
 
         setStatus('Creating Quantum Wallet...');
-        const phraseStr = currentWords.join(' ');
-        const phraseHash = await sha512(phraseStr);
-        const shadowEmail = deriveShadowEmail(phraseHash);
-        const authPassword = deriveAuthPassword(phraseHash, passkey);
+        var phraseStr = currentWords.join(' ');
+        var phraseHash = await sha512(phraseStr);
+        var shadowEmail = deriveShadowEmail(phraseHash);
+        var authPassword = deriveAuthPassword(phraseHash, passkey);
 
-        const { data, error } = await sb.auth.signUp({
+        var signUpRes = await sb.auth.signUp({
           email: shadowEmail,
           password: authPassword
         });
-        if (error) throw error;
-        if (!data.user) throw new Error('Enable Email Provider in Supabase Auth!');
+        if (signUpRes.error) throw signUpRes.error;
+        if (!signUpRes.data.user) throw new Error('Enable Email Provider in Supabase Auth!');
 
-        currentUser = data.user;
+        currentUser = signUpRes.data.user;
 
-        const { error: profErr } = await sb.from('profiles').upsert({
+        var profRes = await sb.from('profiles').upsert({
           id: currentUser.id,
           email: shadowEmail,
           phrase_hash: phraseHash,
@@ -242,7 +241,7 @@
           surname: surname,
           credits: 55
         });
-        if (profErr) throw profErr;
+        if (profRes.error) throw profRes.error;
 
         localStorage.setItem('bt_shadow_email', shadowEmail);
         localStorage.setItem('bt_phrase_hash', phraseHash);
@@ -257,26 +256,26 @@
     async function signInWallet() {
       try {
         if (!sb) throw new Error('System still loading.');
-        const passkey = document.getElementById('loginPasskey').value.trim();
-        const rawWords = document.getElementById('loginWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
+        var passkey = document.getElementById('loginPasskey').value.trim();
+        var rawWords = document.getElementById('loginWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
 
         setStatus('Unlocking...');
-        let phraseHash = localStorage.getItem('bt_phrase_hash');
+        var phraseHash = localStorage.getItem('bt_phrase_hash');
         if (rawWords) {
           phraseHash = await sha512(rawWords);
         }
         if (!phraseHash) throw new Error('Paste your 12-Word Phrase to unlock on this device.');
 
-        const shadowEmail = deriveShadowEmail(phraseHash);
-        const authPassword = deriveAuthPassword(phraseHash, passkey);
+        var shadowEmail = deriveShadowEmail(phraseHash);
+        var authPassword = deriveAuthPassword(phraseHash, passkey);
 
-        const { data, error } = await sb.auth.signInWithPassword({
+        var signRes = await sb.auth.signInWithPassword({
           email: shadowEmail,
           password: authPassword
         });
-        if (error) throw new Error('Invalid Passkey or 12-Word Phrase.');
+        if (signRes.error) throw new Error('Invalid Passkey or 12-Word Phrase.');
 
-        currentUser = data.user;
+        currentUser = signRes.data.user;
         localStorage.setItem('bt_shadow_email', shadowEmail);
         localStorage.setItem('bt_phrase_hash', phraseHash);
 
@@ -289,45 +288,43 @@
     async function recoverWallet() {
       try {
         if (!sb) throw new Error('System still loading.');
-        const rawWords = document.getElementById('recoverWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
-        const passkey = document.getElementById('recoverPasskey').value.trim();
+        var rawWords = document.getElementById('recoverWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
+        var passkey = document.getElementById('recoverPasskey').value.trim();
 
         if (rawWords.split(' ').length < 12) throw new Error('Enter all 12 words.');
 
         setStatus('Verifying Quantum Hash...');
-        const phraseHash = await sha512(rawWords);
-        const shadowEmail = deriveShadowEmail(phraseHash);
-        const authPassword = deriveAuthPassword(phraseHash, passkey);
+        var phraseHash = await sha512(rawWords);
+        var shadowEmail = deriveShadowEmail(phraseHash);
+        var authPassword = deriveAuthPassword(phraseHash, passkey);
 
-        // Try direct sign in first
-        const { data, error } = await sb.auth.signInWithPassword({
+        var signRes = await sb.auth.signInWithPassword({
           email: shadowEmail,
           password: authPassword
         });
 
-        if (!error && data.user) {
-          currentUser = data.user;
+        if (!signRes.error && signRes.data.user) {
+          currentUser = signRes.data.user;
           localStorage.setItem('bt_phrase_hash', phraseHash);
           await loadDashboard();
           return;
         }
 
-        // Fallback to backend recovery API if passkey was changed/forgotten
-        const res = await fetch('/api/recover-wallet', {
+        var res = await fetch('/api/recover-wallet', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phraseHash, newPassword: authPassword })
+          body: JSON.stringify({ phraseHash: phraseHash, newPassword: authPassword })
         });
-        const result = await res.json();
+        var result = await res.json();
         if (!res.ok) throw new Error(result.error || 'Wallet not found.');
 
-        const { data: retryData, error: retryErr } = await sb.auth.signInWithPassword({
+        var retryRes = await sb.auth.signInWithPassword({
           email: shadowEmail,
           password: authPassword
         });
-        if (retryErr) throw retryErr;
+        if (retryRes.error) throw retryRes.error;
 
-        currentUser = retryData.user;
+        currentUser = retryRes.data.user;
         localStorage.setItem('bt_phrase_hash', phraseHash);
         await loadDashboard();
       } catch (err) {
@@ -339,10 +336,11 @@
       document.getElementById('authView').classList.add('hidden');
       document.getElementById('dashView').classList.remove('hidden');
 
-      const { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      var profRes = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      var profile = profRes.data;
       if (profile) {
-        document.getElementById('displayName').textContent = `${profile.first_name || 'User'} ${profile.surname || ''}`.trim();
-        document.getElementById('mcBalance').textContent = profile.credits ?? 0;
+        document.getElementById('displayName').textContent = ((profile.first_name || 'User') + ' ' + (profile.surname || '')).trim();
+        document.getElementById('mcBalance').textContent = profile.credits || 0;
         document.getElementById('editFirst').value = profile.first_name || '';
         document.getElementById('editSur').value = profile.surname || '';
       }
@@ -356,42 +354,43 @@
     }
 
     async function saveProfile() {
-      const first_name = document.getElementById('editFirst').value.trim();
-      const surname = document.getElementById('editSur').value.trim();
+      var first_name = document.getElementById('editFirst').value.trim();
+      var surname = document.getElementById('editSur').value.trim();
       if (!first_name) return;
 
-      await sb.from('profiles').update({ first_name, surname }).eq('id', currentUser.id);
-      document.getElementById('displayName').textContent = `${first_name} ${surname}`.trim();
+      await sb.from('profiles').update({ first_name: first_name, surname: surname }).eq('id', currentUser.id);
+      document.getElementById('displayName').textContent = (first_name + ' ' + surname).trim();
       document.getElementById('editBox').classList.add('hidden');
     }
 
     async function buildApp() {
-      const prompt = document.getElementById('appPrompt').value.trim();
-      const statusEl = document.getElementById('buildStatus');
+      var prompt = document.getElementById('appPrompt').value.trim();
+      var statusEl = document.getElementById('buildStatus');
       if (!prompt) return;
 
       try {
         statusEl.textContent = 'AI Guard scanning prompt & generating app...';
-        await triggerAiGuard('build_app', { prompt });
+        await triggerAiGuard('build_app', { prompt: prompt });
 
-        const { data: { session } } = await sb.auth.getSession();
-        const res = await fetch('/api/generate', {
+        var sessionRes = await sb.auth.getSession();
+        var token = sessionRes.data.session.access_token;
+        var res = await fetch('/api/generate', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
+            'Authorization': 'Bearer ' + token
           },
-          body: JSON.stringify({ prompt })
+          body: JSON.stringify({ prompt: prompt })
         });
 
-        const data = await res.json();
+        var data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Generation failed');
 
         statusEl.textContent = 'App Built & Secured with Quantum Shield!';
         document.getElementById('appPrompt').value = '';
 
-        const appUrl = data.url || `${window.location.origin}/api/app?id=${data.projectId || data.id}`;
-        const linkEl = document.getElementById('latestAppLink');
+        var appUrl = data.url || (window.location.origin + '/api/app?id=' + (data.projectId || data.id));
+        var linkEl = document.getElementById('latestAppLink');
         linkEl.href = appUrl;
         document.getElementById('latestAppBox').classList.remove('hidden');
 
@@ -402,56 +401,64 @@
     }
 
     async function loadProjects() {
-      const { data: projects } = await sb.from('projects')
+      var projRes = await sb.from('projects')
         .select('*')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
 
-      const listEl = document.getElementById('appsList');
+      var projects = projRes.data;
+      var listEl = document.getElementById('appsList');
+      listEl.innerHTML = '';
+
       if (!projects || projects.length === 0) {
-        listEl.innerHTML = '<p style="font-size:0.8rem;color:#71717a;margin-top:6px;">No apps built yet.</p>';
+        var empty = document.createElement('p');
+        empty.style.cssText = 'font-size:0.8rem;color:#71717a;margin-top:6px;';
+        empty.textContent = 'No apps built yet.';
+        listEl.appendChild(empty);
         return;
       }
 
-      listEl.innerHTML = projects.map(p => {
-        const title = (p.name || p.prompt || 'Quantum App').slice(0, 28);
-        const liveUrl = `/api/app?id=${p.id}`;
-        return `
-          <div class="app-item">
-            <span style="font-size:0.85rem;">${title}</span>
-            <a class="app-link" href="${liveUrl}" target="_blank">Open Live ↗</a>
-          </div>
-        `;
-      }).join('');
+      for (var i = 0; i < projects.length; i++) {
+        var p = projects[i];
+        var title = (p.name || p.prompt || 'Quantum App').slice(0, 28);
+        var row = document.createElement('div');
+        row.className = 'app-item';
+
+        var span = document.createElement('span');
+        span.style.fontSize = '0.85rem';
+        span.textContent = title;
+
+        var a = document.createElement('a');
+        a.className = 'app-link';
+        a.href = '/api/app?id=' + p.id;
+        a.target = '_blank';
+        a.textContent = 'Open Live ↗';
+
+        row.appendChild(span);
+        row.appendChild(a);
+        listEl.appendChild(row);
+      }
     }
 
     async function triggerAiGuard(action, payload) {
       try {
-        const { data: { session } } = await sb.auth.getSession();
+        var sessionRes = await sb.auth.getSession();
+        var session = sessionRes.data.session;
+        var headers = { 'Content-Type': 'application/json' };
+        if (session) headers['Authorization'] = 'Bearer ' + session.access_token;
+
         await fetch('/api/ai-guard', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(session ? { 'Authorization': `Bearer ${session.access_token}` } : {})
-          },
-          body: JSON.stringify({ action, payload, timestamp: Date.now() })
+          headers: headers,
+          body: JSON.stringify({ action: action, payload: payload, timestamp: Date.now() })
         });
-      } catch (_) {}
+      } catch (e) {}
     }
 
     async function runSecurityScan() {
-      const guardEl = document.getElementById('guardStatus');
+      var guardEl = document.getElementById('guardStatus');
       try {
-        await triggerAiGuard('heartbeat_scan', { userId: currentUser?.id });
-        const { data: alerts } = await sb.from('security_alerts')
+        await triggerAiGuard('heartbeat_scan', { userId: currentUser ? currentUser.id : null });
+        var alertRes = await sb.from('security_alerts')
           .select('*')
-          .order('created_at', { ascending: false })
-          .limit(2);
-
-        if (alerts && alerts.length > 0) {
-          guardEl.innerHTML = `✅ Quantum Shield Active. Latest Alert Blocked: <strong>${alerts[0].threat_type || 'Suspicious Probe'}</strong>`;
-        } else {
-          guardEl.textContent = '✅ Quantum Shield Active (SHA-512 + Zero-Trust JWT). 0 threats detected.';
-        }
-      } catch (_) {
-        guardEl.textContent = '✅ Quantum Shield Active (Loc
+          
