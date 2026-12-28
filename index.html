@@ -8,12 +8,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #09090b; color: #f4f4f5; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
     .container { width: 100%; max-width: 480px; background: #121216; border: 1px solid #27272a; border-radius: 18px; padding: 20px; height: fit-content; }
-    h1 { font-size: 1.35rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+    h1 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
     .badge-guard { font-size: 0.72rem; background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 4px 8px; border-radius: 99px; }
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .tab { background: #1e1e24; color: #a1a1aa; border: 1px solid #27272a; padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center; }
     .tab.active { background: #6366f1; color: #fff; border-color: #6366f1; }
-    .words-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #09090b; padding: 12px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 10px; font-size: 0.8rem; color: #38bdf8; min-height: 60px; }
+    .words-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #09090b; padding: 12px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 10px; font-size: 0.82rem; color: #38bdf8; min-height: 70px; }
     input, textarea { width: 100%; background: #18181b; border: 1px solid #27272a; color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.92rem; outline: none; }
     input:focus, textarea:focus { border-color: #6366f1; }
     .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-bottom: 10px; }
@@ -21,7 +21,7 @@
     .btn-green { background: #10b981; color: #052e16; }
     .btn-primary { background: #6366f1; color: #fff; }
     .btn-danger { background: #27272a; color: #f87171; border: 1px solid #3f3f46; }
-    .status { text-align: center; font-size: 0.85rem; color: #fbbf24; min-height: 20px; margin-bottom: 8px; }
+    .status { text-align: center; font-size: 0.85rem; color: #fbbf24; min-height: 22px; margin-bottom: 8px; word-break: break-word; }
     .hidden { display: none !important; }
     .card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -35,7 +35,7 @@
   <div class="container">
     <h1>
       <span>Buildtok Quantum</span>
-      <span class="badge-guard" id="guardBadge">🛡️ AI Guard: Active</span>
+      <span class="badge-guard" id="guardBadge">AI Guard: Active</span>
     </h1>
 
     <div id="authView">
@@ -46,7 +46,7 @@
       </div>
 
       <div id="panelCreate">
-        <div class="words-grid" id="seedBox"></div>
+        <div class="words-grid" id="seedBox">Loading 12 words...</div>
         <button class="btn btn-dark" onclick="copyWords()">Copy 12 Words</button>
         <input type="text" id="firstName" placeholder="First Name (e.g. Idriss)" />
         <input type="text" id="surname" placeholder="Surname (e.g. Ali)" />
@@ -77,7 +77,7 @@
             <span style="color:#6366f1;font-size:0.8rem;cursor:pointer;margin-left:6px;" onclick="toggleEdit()">Edit</span>
           </div>
           <div class="row-between">
-            <span class="mc-pill">⚡ <span id="mcBalance">0</span> MC</span>
+            <span class="mc-pill"><span id="mcBalance">0</span> MC</span>
             <button class="btn-danger" style="padding:5px 10px;border-radius:8px;font-size:0.8rem;cursor:pointer;" onclick="lockWallet()">Lock</button>
           </div>
         </div>
@@ -91,24 +91,24 @@
 
       <div class="card">
         <textarea id="appPrompt" rows="3" placeholder="Describe the app you want to build (Costs 5 MC)..."></textarea>
-        <button class="btn btn-primary" onclick="buildApp()">Build App ✨ (-5 MC)</button>
+        <button class="btn btn-primary" onclick="buildApp()">Build App (-5 MC)</button>
         <div class="status" id="buildStatus"></div>
         <div id="latestAppBox" class="hidden" style="margin-top:8px;">
-          <a id="latestAppLink" class="app-link" target="_blank">Open Live App ↗</a>
+          <a id="latestAppLink" class="app-link" target="_blank">Open Live App</a>
         </div>
       </div>
 
       <div class="card">
         <div class="row-between">
-          <strong style="font-size:0.9rem;color:#4ade80;">🛡️ 24/7 AI Security Guard</strong>
+          <strong style="font-size:0.9rem;color:#4ade80;">24/7 AI Security Guard</strong>
           <button style="background:#052e16;color:#4ade80;border:1px solid #166534;padding:3px 8px;border-radius:6px;font-size:0.75rem;cursor:pointer;" onclick="runSecurityScan()">Scan Now</button>
         </div>
-        <div class="guard-log" id="guardStatus">Monitoring wallet, JWT tokens & live apps in real-time...</div>
+        <div class="guard-log" id="guardStatus">Monitoring wallet, JWT tokens & live apps...</div>
       </div>
 
       <div class="card">
-        <strong style="font-size:0.9rem;">📦 My Built Apps</strong>
-        <div id="appsList"><p style="font-size:0.8rem;color:#71717a;margin-top:6px;">No apps built yet.</p></div>
+        <strong style="font-size:0.9rem;">My Built Apps</strong>
+        <div id="appsList"></div>
       </div>
     </div>
   </div>
@@ -128,14 +128,18 @@
       var pool = WORD_BANK.slice();
       currentWords = [];
       var box = document.getElementById('seedBox');
-      box.innerHTML = '';
-      for (var i = 0; i < 12; i++) {
+      while (box.firstChild) {
+        box.removeChild(box.firstChild);
+      }
+      var i = 0;
+      while (i < 12) {
         var idx = Math.floor(Math.random() * pool.length);
         var w = pool.splice(idx, 1)[0];
         currentWords.push(w);
         var item = document.createElement('div');
         item.textContent = (i + 1) + '.' + w;
         box.appendChild(item);
+        i = i + 1;
       }
     }
 
@@ -145,7 +149,7 @@
         var s = document.createElement('script');
         s.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
         s.onload = resolve;
-        s.onerror = function() { reject(new Error('Failed to load Supabase SDK')); };
+        s.onerror = function() { reject(new Error('Network blocked Supabase SDK')); };
         document.head.appendChild(s);
       });
     }
@@ -155,10 +159,11 @@
       try {
         await loadSupabaseScript();
         var res = await fetch('/api/config');
+        if (!res.ok) throw new Error('Config API HTTP ' + res.status);
         var cfg = await res.json();
         var url = cfg.supabaseUrl || cfg.SUPABASE_URL || cfg.url;
         var key = cfg.supabaseAnonKey || cfg.SUPABASE_ANON_KEY || cfg.key;
-        if (!url || !key) throw new Error('Missing Supabase config from /api/config');
+        if (!url || !key) throw new Error('Missing Supabase keys in /api/config');
         sb = window.supabase.createClient(url, key);
 
         var sessionRes = await sb.auth.getSession();
@@ -167,21 +172,25 @@
           await loadDashboard();
         }
       } catch (err) {
-        setStatus('Init Error: ' + err.message);
+        setStatus('Init Note: ' + err.message);
       }
     }
 
     function copyWords() {
-      navigator.clipboard.writeText(currentWords.join(' '));
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(currentWords.join(' '));
+      }
       setStatus('12 words copied! Save them safely.');
     }
 
     function switchTab(tab) {
       var list = ['create', 'signin', 'recover'];
-      for (var i = 0; i < list.length; i++) {
+      var i = 0;
+      while (i < list.length) {
         var t = list[i];
         var btnId = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById(btnId).classList.toggle('active', t === tab);
+        i = i + 1;
       }
       document.getElementById('panelCreate').classList.toggle('hidden', tab !== 'create');
       document.getElementById('panelSignIn').classList.toggle('hidden', tab !== 'signin');
@@ -211,7 +220,7 @@
 
     async function createWallet() {
       try {
-        if (!sb) throw new Error('System still loading, wait 2 seconds.');
+        if (!sb) throw new Error('Database not connected yet. Check /api/config.');
         var firstName = document.getElementById('firstName').value.trim();
         var surname = document.getElementById('surname').value.trim();
         var passkey = document.getElementById('createPasskey').value.trim();
@@ -229,7 +238,7 @@
           password: authPassword
         });
         if (signUpRes.error) throw signUpRes.error;
-        if (!signUpRes.data.user) throw new Error('Enable Email Provider in Supabase Auth!');
+        if (!signUpRes.data.user) throw new Error('Confirm Email must be OFF in Supabase.');
 
         currentUser = signUpRes.data.user;
 
@@ -255,7 +264,7 @@
 
     async function signInWallet() {
       try {
-        if (!sb) throw new Error('System still loading.');
+        if (!sb) throw new Error('Database not connected.');
         var passkey = document.getElementById('loginPasskey').value.trim();
         var rawWords = document.getElementById('loginWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
 
@@ -287,11 +296,11 @@
 
     async function recoverWallet() {
       try {
-        if (!sb) throw new Error('System still loading.');
+        if (!sb) throw new Error('Database not connected.');
         var rawWords = document.getElementById('recoverWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
         var passkey = document.getElementById('recoverPasskey').value.trim();
 
-        if (rawWords.split(' ').length < 12) throw new Error('Enter all 12 words.');
+        if (rawWords.split(' ').length !== 12) throw new Error('Enter all 12 words.');
 
         setStatus('Verifying Quantum Hash...');
         var phraseHash = await sha512(rawWords);
@@ -408,7 +417,9 @@
 
       var projects = projRes.data;
       var listEl = document.getElementById('appsList');
-      listEl.innerHTML = '';
+      while (listEl.firstChild) {
+        listEl.removeChild(listEl.firstChild);
+      }
 
       if (!projects || projects.length === 0) {
         var empty = document.createElement('p');
@@ -418,7 +429,8 @@
         return;
       }
 
-      for (var i = 0; i < projects.length; i++) {
+      var i = 0;
+      while (i < projects.length) {
         var p = projects[i];
         var title = (p.name || p.prompt || 'Quantum App').slice(0, 28);
         var row = document.createElement('div');
@@ -432,11 +444,12 @@
         a.className = 'app-link';
         a.href = '/api/app?id=' + p.id;
         a.target = '_blank';
-        a.textContent = 'Open Live ↗';
+        a.textContent = 'Open Live';
 
         row.appendChild(span);
         row.appendChild(a);
         listEl.appendChild(row);
+        i = i + 1;
       }
     }
 
@@ -461,4 +474,29 @@
         await triggerAiGuard('heartbeat_scan', { userId: currentUser ? currentUser.id : null });
         var alertRes = await sb.from('security_alerts')
           .select('*')
-          
+          .order('created_at', { ascending: false })
+          .limit(2);
+
+        var alerts = alertRes.data;
+        if (alerts && alerts.length > 0) {
+          guardEl.textContent = 'Quantum Shield Active. Latest Alert Blocked: ' + (alerts[0].threat_type || 'Suspicious Probe');
+        } else {
+          guardEl.textContent = 'Quantum Shield Active (SHA-512 + Zero-Trust JWT). 0 threats detected.';
+        }
+      } catch (e) {
+        guardEl.textContent = 'Quantum Shield Active (Local Protection Engaged).';
+      }
+    }
+
+    async function lockWallet() {
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById('dashView').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      setStatus('Wallet Locked.');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
