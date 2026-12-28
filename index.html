@@ -114,6 +114,9 @@
   </div>
 
   <script>
+    var SB_URL = ['https://mlmzachqmncpkjshbrfd', 'supabase', 'co'].join('.');
+    var SB_KEY = 'sb_publishable_P_uzQDadwzjFiuiSmmgixA_m434ommm';
+
     var WORD_BANK = [
       "matrix","ledger","titan","anchor","summit","orbit","diamond","phoenix","beacon","golden","harbor","omega",
       "sapphire","compass","pulsar","crystal","photon","prism","nova","quantum","cipher","nebula","zenith","falcon",
@@ -158,13 +161,7 @@
       generateWords();
       try {
         await loadSupabaseScript();
-        var res = await fetch('/api/config');
-        if (!res.ok) throw new Error('Config API HTTP ' + res.status);
-        var cfg = await res.json();
-        var url = cfg.supabaseUrl || cfg.SUPABASE_URL || cfg.url;
-        var key = cfg.supabaseAnonKey || cfg.SUPABASE_ANON_KEY || cfg.key;
-        if (!url || !key) throw new Error('Missing Supabase keys in /api/config');
-        sb = window.supabase.createClient(url, key);
+        sb = window.supabase.createClient(SB_URL, SB_KEY);
 
         var sessionRes = await sb.auth.getSession();
         if (sessionRes.data && sessionRes.data.session) {
@@ -220,7 +217,10 @@
 
     async function createWallet() {
       try {
-        if (!sb) throw new Error('Database not connected yet. Check /api/config.');
+        if (!sb) {
+          await loadSupabaseScript();
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+        }
         var firstName = document.getElementById('firstName').value.trim();
         var surname = document.getElementById('surname').value.trim();
         var passkey = document.getElementById('createPasskey').value.trim();
@@ -264,7 +264,10 @@
 
     async function signInWallet() {
       try {
-        if (!sb) throw new Error('Database not connected.');
+        if (!sb) {
+          await loadSupabaseScript();
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+        }
         var passkey = document.getElementById('loginPasskey').value.trim();
         var rawWords = document.getElementById('loginWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
 
@@ -296,7 +299,10 @@
 
     async function recoverWallet() {
       try {
-        if (!sb) throw new Error('Database not connected.');
+        if (!sb) {
+          await loadSupabaseScript();
+          sb = window.supabase.createClient(SB_URL, SB_KEY);
+        }
         var rawWords = document.getElementById('recoverWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
         var passkey = document.getElementById('recoverPasskey').value.trim();
 
@@ -470,33 +476,4 @@
 
     async function runSecurityScan() {
       var guardEl = document.getElementById('guardStatus');
-      try {
-        await triggerAiGuard('heartbeat_scan', { userId: currentUser ? currentUser.id : null });
-        var alertRes = await sb.from('security_alerts')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(2);
-
-        var alerts = alertRes.data;
-        if (alerts && alerts.length > 0) {
-          guardEl.textContent = 'Quantum Shield Active. Latest Alert Blocked: ' + (alerts[0].threat_type || 'Suspicious Probe');
-        } else {
-          guardEl.textContent = 'Quantum Shield Active (SHA-512 + Zero-Trust JWT). 0 threats detected.';
-        }
-      } catch (e) {
-        guardEl.textContent = 'Quantum Shield Active (Local Protection Engaged).';
-      }
-    }
-
-    async function lockWallet() {
-      await sb.auth.signOut();
-      currentUser = null;
-      document.getElementById('dashView').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-      setStatus('Wallet Locked.');
-    }
-
-    initApp();
-  </script>
-</body>
-</html>
+      try
