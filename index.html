@@ -3,477 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buildtok AI — Quantum Wallet & App Builder</title>
+  <title>Buildtok Quantum</title>
+  <script src="https://unpkg.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #09090b; color: #f4f4f5; min-height: 100vh; display: flex; justify-content: center; padding: 16px; }
-    .container { width: 100%; max-width: 480px; background: #121216; border: 1px solid #27272a; border-radius: 18px; padding: 20px; height: fit-content; }
-    h1 { font-size: 1.3rem; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
-    .badge-guard { font-size: 0.72rem; background: #052e16; color: #4ade80; border: 1px solid #166534; padding: 4px 8px; border-radius: 99px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .tab { background: #1e1e24; color: #a1a1aa; border: 1px solid #27272a; padding: 10px 6px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: center; }
-    .tab.active { background: #6366f1; color: #fff; border-color: #6366f1; }
-    .words-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #09090b; padding: 12px; border-radius: 12px; border: 1px solid #27272a; margin-bottom: 10px; font-size: 0.82rem; color: #38bdf8; min-height: 70px; }
-    input, textarea { width: 100%; background: #18181b; border: 1px solid #27272a; color: #fff; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-size: 0.92rem; outline: none; }
-    input:focus, textarea:focus { border-color: #6366f1; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-bottom: 10px; }
-    .btn-dark { background: #27272a; color: #e4e4e7; }
-    .btn-green { background: #10b981; color: #052e16; }
-    .btn-primary { background: #6366f1; color: #fff; }
-    .btn-danger { background: #27272a; color: #f87171; border: 1px solid #3f3f46; }
-    .status { text-align: center; font-size: 0.85rem; color: #fbbf24; min-height: 22px; margin-bottom: 8px; word-break: break-word; }
-    .hidden { display: none !important; }
-    .card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .mc-pill { background: #1e1b4b; color: #a5b4fc; padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; }
-    .app-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #09090b; border: 1px solid #27272a; border-radius: 10px; margin-top: 8px; }
-    .app-link { color: #38bdf8; text-decoration: none; font-size: 0.82rem; font-weight: 600; }
-    .guard-log { font-size: 0.78rem; color: #a1a1aa; margin-top: 6px; line-height: 1.4; }
+    body{background:#09090b;color:#fff;font-family:sans-serif;padding:16px;margin:0}
+    .box{max-width:460px;margin:auto;background:#121216;border:1px solid #27272a;border-radius:16px;padding:18px}
+    .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .badge{background:#052e16;color:#4ade80;padding:4px 8px;border-radius:99px;font-size:12px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+    .tab{background:#1e1e24;color:#aaa;border:1px solid #27272a;padding:9px;border-radius:8px;font-weight:700}
+    .tab.on{background:#6366f1;color:#fff}
+    .words{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#09090b;padding:10px;border-radius:10px;border:1px solid #27272a;margin-bottom:10px;color:#38bdf8;font-size:13px}
+    input,textarea{width:100%;box-sizing:border-box;background:#18181b;border:1px solid #27272a;color:#fff;padding:11px;border-radius:8px;margin-bottom:9px}
+    .btn{width:100%;padding:12px;border:none;border-radius:8px;font-weight:700;margin-bottom:9px;cursor:pointer}
+    .g{background:#10b981;color:#052e16}.p{background:#6366f1;color:#fff}.d{background:#27272a;color:#fff}
+    .hide{display:none}.msg{color:#fbbf24;text-align:center;font-size:13px;min-height:18px}
+    .card{background:#18181b;border:1px solid #27272a;padding:10px;border-radius:10px;margin-bottom:10px}
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>
-      <span>Buildtok Quantum</span>
-      <span class="badge-guard" id="guardBadge">AI Guard: Active</span>
-    </h1>
+<div class="box">
+  <div class="row"><b>Buildtok Quantum</b><span class="badge">AI Guard: Active</span></div>
 
-    <div id="authView">
-      <div class="tabs">
-        <button class="tab active" id="tabCreate" onclick="switchTab('create')">Create Wallet</button>
-        <button class="tab" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
-        <button class="tab" id="tabRecover" onclick="switchTab('recover')">12-Word Recover</button>
-      </div>
-
-      <div id="panelCreate">
-        <div class="words-grid" id="seedBox">Loading 12 words...</div>
-        <button class="btn btn-dark" onclick="copyWords()">Copy 12 Words</button>
-        <input type="text" id="firstName" placeholder="First Name (e.g. Idriss)" />
-        <input type="text" id="surname" placeholder="Surname (e.g. Ali)" />
-        <input type="password" id="createPasskey" placeholder="Passkey / PIN (Optional)" />
-        <button class="btn btn-green" onclick="createWallet()">Create (+55 MC)</button>
-      </div>
-
-      <div id="panelSignIn" class="hidden">
-        <input type="password" id="loginPasskey" placeholder="Enter your Passkey (if set)" />
-        <textarea id="loginWords" rows="2" placeholder="Or paste your 12-Word Phrase (if no Passkey)"></textarea>
-        <button class="btn btn-primary" onclick="signInWallet()">Unlock Wallet</button>
-      </div>
-
-      <div id="panelRecover" class="hidden">
-        <textarea id="recoverWords" rows="3" placeholder="Enter your 12-Word Seed Phrase separated by spaces"></textarea>
-        <input type="password" id="recoverPasskey" placeholder="New or Existing Passkey (Optional)" />
-        <button class="btn btn-green" onclick="recoverWallet()">Recover Account</button>
-      </div>
-
-      <div class="status" id="authStatus"></div>
+  <div id="auth">
+    <div class="tabs">
+      <button class="tab on" id="b1" onclick="tab(1)">Create</button>
+      <button class="tab" id="b2" onclick="tab(2)">Sign In</button>
+      <button class="tab" id="b3" onclick="tab(3)">Recover</button>
     </div>
 
-    <div id="dashView" class="hidden">
-      <div class="card">
-        <div class="row-between">
-          <div>
-            <strong id="displayName">User</strong>
-            <span style="color:#6366f1;font-size:0.8rem;cursor:pointer;margin-left:6px;" onclick="toggleEdit()">Edit</span>
-          </div>
-          <div class="row-between">
-            <span class="mc-pill"><span id="mcBalance">0</span> MC</span>
-            <button class="btn-danger" style="padding:5px 10px;border-radius:8px;font-size:0.8rem;cursor:pointer;" onclick="lockWallet()">Lock</button>
-          </div>
-        </div>
-
-        <div id="editBox" class="hidden" style="margin-top:10px;">
-          <input type="text" id="editFirst" placeholder="New First Name" />
-          <input type="text" id="editSur" placeholder="New Surname" />
-          <button class="btn btn-primary" onclick="saveProfile()">Save Name</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <textarea id="appPrompt" rows="3" placeholder="Describe the app you want to build (Costs 5 MC)..."></textarea>
-        <button class="btn btn-primary" onclick="buildApp()">Build App (-5 MC)</button>
-        <div class="status" id="buildStatus"></div>
-        <div id="latestAppBox" class="hidden" style="margin-top:8px;">
-          <a id="latestAppLink" class="app-link" target="_blank">Open Live App</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row-between">
-          <strong style="font-size:0.9rem;color:#4ade80;">24/7 AI Security Guard</strong>
-          <button style="background:#052e16;color:#4ade80;border:1px solid #166534;padding:3px 8px;border-radius:6px;font-size:0.75rem;cursor:pointer;" onclick="runSecurityScan()">Scan Now</button>
-        </div>
-        <div class="guard-log" id="guardStatus">Monitoring wallet, JWT tokens & live apps...</div>
-      </div>
-
-      <div class="card">
-        <strong style="font-size:0.9rem;">My Built Apps</strong>
-        <div id="appsList"></div>
-      </div>
+    <div id="t1">
+      <div class="words" id="wbox"></div>
+      <button class="btn d" onclick="cp()">Copy 12 Words</button>
+      <input id="fn" placeholder="First Name" />
+      <input id="sn" placeholder="Surname" />
+      <input id="pk" type="password" placeholder="Passkey (Optional)" />
+      <button class="btn g" onclick="reg()">Create (+55 MC)</button>
     </div>
+
+    <div id="t2" class="hide">
+      <input id="lpk" type="password" placeholder="Passkey (if set)" />
+      <textarea id="lw" rows="2" placeholder="Or 12 Words"></textarea>
+      <button class="btn p" onclick="log()">Unlock</button>
+    </div>
+
+    <div id="t3" class="hide">
+      <textarea id="rw" rows="3" placeholder="12-Word Phrase"></textarea>
+      <input id="rpk" type="password" placeholder="New Passkey (Optional)" />
+      <button class="btn g" onclick="rec()">Recover Account</button>
+    </div>
+    <div class="msg" id="st"></div>
   </div>
 
-  <script>
-    var SB_URL = ['https://mlmzachqmncpkjshbrfd', 'supabase', 'co'].join('.');
-    var SB_KEY = 'sb_publishable_P_uzQDadwzjFiuiSmmgixA_m434ommm';
+  <div id="dash" class="hide">
+    <div class="card row">
+      <div><b id="uname">User</b> <small style="color:#818cf8" onclick="ed()">Edit</small></div>
+      <div><b id="mc">0</b> MC <button onclick="out()" style="margin-left:6px">Lock</button></div>
+    </div>
+    <div id="edbox" class="card hide">
+      <input id="efn" placeholder="First Name" /><input id="esn" placeholder="Surname" />
+      <button class="btn p" onclick="sv()">Save</button>
+    </div>
+    <div class="card">
+      <textarea id="pr" rows="2" placeholder="Describe app to build (-5 MC)..."></textarea>
+      <button class="btn p" onclick="bld()">Build App (-5 MC)</button>
+      <div class="msg" id="bst"></div>
+    </div>
+    <div class="card"><small style="color:#4ade80" id="grd">AI Guard: Monitoring 24/7...</small></div>
+    <div class="card"><b>My Apps</b><div id="apps"></div></div>
+  </div>
+</div>
 
-    var WORD_BANK = [
-      "matrix","ledger","titan","anchor","summit","orbit","diamond","phoenix","beacon","golden","harbor","omega",
-      "sapphire","compass","pulsar","crystal","photon","prism","nova","quantum","cipher","nebula","zenith","falcon",
-      "vortex","echo","aurora","cobalt","emerald","onyx","shield","vertex","horizon","solstice","quartz","meteor"
-    ];
+<script>
+var U = ['https://mlmzachqmncpkjshbrfd','supabase','co'].join('.');
+var K = 'sb_publishable_P_uzQDadwzjFiuiSmmgixA_m434ommm';
+var sb = window.supabase.createClient(U, K);
+var W = ["matrix","ledger","titan","anchor","summit","orbit","diamond","phoenix","beacon","golden","harbor","omega","sapphire","compass","pulsar","crystal","photon","prism","nova","quantum","cipher","nebula","zenith","falcon"];
+var words = [], usr = null;
 
-    var sb = null;
-    var currentWords = [];
-    var currentUser = null;
+function gen(){
+  var p = W.slice(), b = document.getElementById('wbox');
+  b.innerHTML = ''; words = [];
+  for(var i=0;i<12;i++){
+    var w = p.splice(Math.floor(Math.random()*p.length),1)[0];
+    words.push(w);
+    b.innerHTML += '<div>'+(i+1)+'.'+w+'</div>';
+  }
+}
+gen();
 
-    function generateWords() {
-      var pool = WORD_BANK.slice();
-      currentWords = [];
-      var box = document.getElementById('seedBox');
-      while (box.firstChild) {
-        box.removeChild(box.firstChild);
-      }
-      var i = 0;
-      while (i < 12) {
-        var idx = Math.floor(Math.random() * pool.length);
-        var w = pool.splice(idx, 1)[0];
-        currentWords.push(w);
-        var item = document.createElement('div');
-        item.textContent = (i + 1) + '.' + w;
-        box.appendChild(item);
-        i = i + 1;
-      }
+function tab(n){
+  [1,2,3].forEach(function(i){
+    document.getElementById('t'+i).className = (i===n)?'':'hide';
+    document.getElementById('b'+i).className = (i===n)?'tab on':'tab';
+  });
+  st('');
+}
+function st(m){ document.getElementById('st').textContent = m; }
+function cp(){ navigator.clipboard && navigator.clipboard.writeText(words.join(' ')); st('12 words copied!'); }
+
+async function h512(t){
+  var b = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(t.trim().toLowerCase()));
+  return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+}
+function em(h){ return 'q_'+h.slice(0,24)+'@'+['buildtok','quantum'].join('.'); }
+function pw(h,k){ k=(k||'').trim(); return k?('PK_'+k+'_'+h.slice(0,24)):('QT_'+h.slice(0,40)); }
+
+async function reg(){
+  try{
+    var f=document.getElementById('fn').value.trim(), s=document.getElementById('sn').value.trim(), k=document.getElementById('pk').value;
+    if(!f||!s) return st('Enter First Name & Surname');
+    st('Creating...');
+    var h = await h512(words.join(' ')), e = em(h), p = pw(h,k);
+    var r = await sb.auth.signUp({email:e,password:p});
+    if(r.error) throw r.error;
+    usr = r.data.user;
+    var pr = await sb.from('profiles').upsert({id:usr.id,email:e,phrase_hash:h,first_name:f,surname:s,credits:55});
+    if(pr.error) throw pr.error;
+    localStorage.setItem('bth',h);
+    load();
+  }catch(e){ st('Error: '+e.message); }
+}
+
+async function log(){
+  try{
+    st('Unlocking...');
+    var k=document.getElementById('lpk').value, w=document.getElementById('lw').value.trim().replace(/\s+/g,' ');
+    var h = w ? await h512(w) : localStorage.getItem('bth');
+    if(!h) return st('Paste 12 words');
+    var r = await sb.auth.signInWithPassword({email:em(h),password:pw(h,k)});
+    if(r.error) throw r.error;
+    usr = r.data.user; localStorage.setItem('bth',h); load();
+  }catch(e){ st('Error: '+e.message); }
+}
+
+async function rec(){
+  try{
+    var w=document.getElementById('rw').value.trim().replace(/\s+/g,' '), k=document.getElementById('rpk').value;
+    if(w.split(' ').length!==12) return st('Enter 12 words');
+    st('Recovering...');
+    var h = await h512(w), e = em(h), p = pw(h,k);
+    var r = await sb.auth.signInWithPassword({email:e,password:p});
+    if(r.error){
+      var a = await fetch('/api/recover-wallet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phraseHash:h,newPassword:p})});
+      if(!a.ok) throw new Error('Recovery failed');
+      r = await sb.auth.signInWithPassword({email:e,password:p});
+      if(r.error) throw r.error;
     }
+    usr = r.data.user; localStorage.setItem('bth',h); load();
+  }catch(e){ st('Error: '+e.message); }
+}
 
-    function loadSupabaseScript() {
-      return new Promise(function(resolve, reject) {
-        if (window.supabase) return resolve();
-        var s = document.createElement('script');
-        s.src = ['https://cdn', 'jsdelivr', 'net/npm/@supabase/supabase-js@2'].join('.');
-        s.onload = resolve;
-        s.onerror = function() { reject(new Error('Network blocked Supabase SDK')); };
-        document.head.appendChild(s);
-      });
-    }
+async function load(){
+  document.getElementById('auth').className='hide';
+  document.getElementById('dash').className='';
+  var p = (await sb.from('profiles').select('*').eq('id',usr.id).single()).data;
+  if(p){
+    document.getElementById('uname').textContent = p.first_name+' '+p.surname;
+    document.getElementById('mc').textContent = p.credits;
+    document.getElementById('efn').value = p.first_name;
+    document.getElementById('esn').value = p.surname;
+  }
+  var ap = (await sb.from('projects').select('*').eq('user_id',usr.id)).data || [];
+  document.getElementById('apps').innerHTML = ap.map(function(x){
+    return '<div class="row" style="margin-top:8px"><span>'+(x.name||'App')+'</span><a style="color:#38bdf8" target="_blank" href="/api/app?id='+x.id+'">Open</a></div>';
+  }).join('') || '<small>No apps yet</small>';
+  fetch('/api/ai-guard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:usr.id})}).catch(function(){});
+}
 
-    async function initApp() {
-      generateWords();
-      try {
-        await loadSupabaseScript();
-        sb = window.supabase.createClient(SB_URL, SB_KEY);
-
-        var sessionRes = await sb.auth.getSession();
-        if (sessionRes.data && sessionRes.data.session) {
-          currentUser = sessionRes.data.session.user;
-          await loadDashboard();
-        }
-      } catch (err) {
-        setStatus('Init Note: ' + err.message);
-      }
-    }
-
-    function copyWords() {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(currentWords.join(' '));
-      }
-      setStatus('12 words copied! Save them safely.');
-    }
-
-    function switchTab(tab) {
-      var list = ['create', 'signin', 'recover'];
-      var i = 0;
-      while (i < list.length) {
-        var t = list[i];
-        var btnId = 'tab' + t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById(btnId).classList.toggle('active', t === tab);
-        i = i + 1;
-      }
-      document.getElementById('panelCreate').classList.toggle('hidden', tab !== 'create');
-      document.getElementById('panelSignIn').classList.toggle('hidden', tab !== 'signin');
-      document.getElementById('panelRecover').classList.toggle('hidden', tab !== 'recover');
-      setStatus('');
-    }
-
-    function setStatus(msg) {
-      document.getElementById('authStatus').textContent = msg;
-    }
-
-    async function sha512(text) {
-      var buf = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(text.trim().toLowerCase()));
-      var arr = Array.from(new Uint8Array(buf));
-      return arr.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
-    }
-
-    function deriveShadowEmail(phraseHash) {
-      var domain = ['buildtok', 'quantum'].join('.');
-      return 'q_' + phraseHash.slice(0, 24) + '@' + domain;
-    }
-
-    function deriveAuthPassword(phraseHash, passkey) {
-      var cleanKey = (passkey || '').trim();
-      return cleanKey ? ('PK_' + cleanKey + '_' + phraseHash.slice(0, 24)) : ('QT_' + phraseHash.slice(0, 40));
-    }
-
-    async function createWallet() {
-      try {
-        if (!sb) {
-          await loadSupabaseScript();
-          sb = window.supabase.createClient(SB_URL, SB_KEY);
-        }
-        var firstName = document.getElementById('firstName').value.trim();
-        var surname = document.getElementById('surname').value.trim();
-        var passkey = document.getElementById('createPasskey').value.trim();
-
-        if (!firstName || !surname) throw new Error('Enter First Name and Surname.');
-
-        setStatus('Creating Quantum Wallet...');
-        var phraseStr = currentWords.join(' ');
-        var phraseHash = await sha512(phraseStr);
-        var shadowEmail = deriveShadowEmail(phraseHash);
-        var authPassword = deriveAuthPassword(phraseHash, passkey);
-
-        var signUpRes = await sb.auth.signUp({
-          email: shadowEmail,
-          password: authPassword
-        });
-        if (signUpRes.error) throw signUpRes.error;
-        if (!signUpRes.data.user) throw new Error('Confirm Email must be OFF in Supabase.');
-
-        currentUser = signUpRes.data.user;
-
-        var profRes = await sb.from('profiles').upsert({
-          id: currentUser.id,
-          email: shadowEmail,
-          phrase_hash: phraseHash,
-          first_name: firstName,
-          surname: surname,
-          credits: 55
-        });
-        if (profRes.error) throw profRes.error;
-
-        localStorage.setItem('bt_shadow_email', shadowEmail);
-        localStorage.setItem('bt_phrase_hash', phraseHash);
-
-        await triggerAiGuard('wallet_created', { userId: currentUser.id });
-        await loadDashboard();
-      } catch (err) {
-        setStatus('Error: ' + err.message);
-      }
-    }
-
-    async function signInWallet() {
-      try {
-        if (!sb) {
-          await loadSupabaseScript();
-          sb = window.supabase.createClient(SB_URL, SB_KEY);
-        }
-        var passkey = document.getElementById('loginPasskey').value.trim();
-        var rawWords = document.getElementById('loginWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
-
-        setStatus('Unlocking...');
-        var phraseHash = localStorage.getItem('bt_phrase_hash');
-        if (rawWords) {
-          phraseHash = await sha512(rawWords);
-        }
-        if (!phraseHash) throw new Error('Paste your 12-Word Phrase to unlock on this device.');
-
-        var shadowEmail = deriveShadowEmail(phraseHash);
-        var authPassword = deriveAuthPassword(phraseHash, passkey);
-
-        var signRes = await sb.auth.signInWithPassword({
-          email: shadowEmail,
-          password: authPassword
-        });
-        if (signRes.error) throw new Error('Invalid Passkey or 12-Word Phrase.');
-
-        currentUser = signRes.data.user;
-        localStorage.setItem('bt_shadow_email', shadowEmail);
-        localStorage.setItem('bt_phrase_hash', phraseHash);
-
-        await loadDashboard();
-      } catch (err) {
-        setStatus('Error: ' + err.message);
-      }
-    }
-
-    async function recoverWallet() {
-      try {
-        if (!sb) {
-          await loadSupabaseScript();
-          sb = window.supabase.createClient(SB_URL, SB_KEY);
-        }
-        var rawWords = document.getElementById('recoverWords').value.trim().toLowerCase().replace(/\s+/g, ' ');
-        var passkey = document.getElementById('recoverPasskey').value.trim();
-
-        if (rawWords.split(' ').length !== 12) throw new Error('Enter all 12 words.');
-
-        setStatus('Verifying Quantum Hash...');
-        var phraseHash = await sha512(rawWords);
-        var shadowEmail = deriveShadowEmail(phraseHash);
-        var authPassword = deriveAuthPassword(phraseHash, passkey);
-
-        var signRes = await sb.auth.signInWithPassword({
-          email: shadowEmail,
-          password: authPassword
-        });
-
-        if (!signRes.error && signRes.data.user) {
-          currentUser = signRes.data.user;
-          localStorage.setItem('bt_phrase_hash', phraseHash);
-          await loadDashboard();
-          return;
-        }
-
-        var res = await fetch('/api/recover-wallet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phraseHash: phraseHash, newPassword: authPassword })
-        });
-        var result = await res.json();
-        if (!res.ok) throw new Error(result.error || 'Wallet not found.');
-
-        var retryRes = await sb.auth.signInWithPassword({
-          email: shadowEmail,
-          password: authPassword
-        });
-        if (retryRes.error) throw retryRes.error;
-
-        currentUser = retryRes.data.user;
-        localStorage.setItem('bt_phrase_hash', phraseHash);
-        await loadDashboard();
-      } catch (err) {
-        setStatus('Error: ' + err.message);
-      }
-    }
-
-    async function loadDashboard() {
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('dashView').classList.remove('hidden');
-
-      var profRes = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-      var profile = profRes.data;
-      if (profile) {
-        document.getElementById('displayName').textContent = ((profile.first_name || 'User') + ' ' + (profile.surname || '')).trim();
-        document.getElementById('mcBalance').textContent = profile.credits || 0;
-        document.getElementById('editFirst').value = profile.first_name || '';
-        document.getElementById('editSur').value = profile.surname || '';
-      }
-
-      await loadProjects();
-      await runSecurityScan();
-    }
-
-    function toggleEdit() {
-      document.getElementById('editBox').classList.toggle('hidden');
-    }
-
-    async function saveProfile() {
-      var first_name = document.getElementById('editFirst').value.trim();
-      var surname = document.getElementById('editSur').value.trim();
-      if (!first_name) return;
-
-      await sb.from('profiles').update({ first_name: first_name, surname: surname }).eq('id', currentUser.id);
-      document.getElementById('displayName').textContent = (first_name + ' ' + surname).trim();
-      document.getElementById('editBox').classList.add('hidden');
-    }
-
-    async function buildApp() {
-      var prompt = document.getElementById('appPrompt').value.trim();
-      var statusEl = document.getElementById('buildStatus');
-      if (!prompt) return;
-
-      try {
-        statusEl.textContent = 'AI Guard scanning prompt & generating app...';
-        await triggerAiGuard('build_app', { prompt: prompt });
-
-        var sessionRes = await sb.auth.getSession();
-        var token = sessionRes.data.session.access_token;
-        var res = await fetch('/api/generate', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
-          body: JSON.stringify({ prompt: prompt })
-        });
-
-        var data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Generation failed');
-
-        statusEl.textContent = 'App Built & Secured with Quantum Shield!';
-        document.getElementById('appPrompt').value = '';
-
-        var appUrl = data.url || (window.location.origin + '/api/app?id=' + (data.projectId || data.id));
-        var linkEl = document.getElementById('latestAppLink');
-        linkEl.href = appUrl;
-        document.getElementById('latestAppBox').classList.remove('hidden');
-
-        await loadDashboard();
-      } catch (err) {
-        statusEl.textContent = 'Error: ' + err.message;
-      }
-    }
-
-    async function loadProjects() {
-      var projRes = await sb.from('projects')
-        .select('*')
-        .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false });
-
-      var projects = projRes.data;
-      var listEl = document.getElementById('appsList');
-      while (listEl.firstChild) {
-        listEl.removeChild(listEl.firstChild);
-      }
-
-      if (!projects || projects.length === 0) {
-        var empty = document.createElement('p');
-        empty.style.cssText = 'font-size:0.8rem;color:#71717a;margin-top:6px;';
-        empty.textContent = 'No apps built yet.';
-        listEl.appendChild(empty);
-        return;
-      }
-
-      var i = 0;
-      while (i < projects.length) {
-        var p = projects[i];
-        var title = (p.name || p.prompt || 'Quantum App').slice(0, 28);
-        var row = document.createElement('div');
-        row.className = 'app-item';
-
-        var span = document.createElement('span');
-        span.style.fontSize = '0.85rem';
-        span.textContent = title;
-
-        var a = document.createElement('a');
-        a.className = 'app-link';
-        a.href = '/api/app?id=' + p.id;
-        a.target = '_blank';
-        a.textContent = 'Open Live';
-
-        row.appendChild(span);
-        row.appendChild(a);
-        listEl.appendChild(row);
-        i = i + 1;
-      }
-    }
-
-    async function triggerAiGuard(action, payload) {
-      try {
-        var sessionRes = await sb.auth.getSession();
-        var session = sessionRes.data.session;
-        var headers = { 'Content-Type': 'application/json' };
-        if (session) headers['Authorization'] = 'Bearer ' + session.access_token;
-
-        await fetch('/api/ai-guard', {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({ action: action, payload: payload, timestamp: Date.now() })
-        });
-      } catch (e) {}
-    }
-
-    async function runSecurityScan() {
-      var guardEl = document.getElementById('guardStatus');
-      try
+function ed(){ document.getElementById('edbox').classList.toggle('hide'); }
+async function sv(){
+  var f=document.getElementById('efn').value.trim(), s=document.getElementById('esn').value.trim();
+  await sb.from('profiles').update({first_name:f,surname:s}).eq('id',usr.id);
+  document.getElementById('uname').textContent=f+' '+s; ed();
+}
+async function bld(){
+  var pr=document.getElementById('pr').value.trim(), bs=document.getElementById('bst');
+  if(!pr) return; bs.textContent='Building...';
+  var tk=(await sb.auth.getSession()).data.session.access_token;
+  var r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:JSON.stringify({prompt:pr})});
+  var d=await r.json();
+  bs.textContent = r.ok ? 'Built!' : ('Error: '+d.error);
+  if(r.ok){ document.getElementById('pr').value=''; load(); }
+}
+async function out(){ await sb.auth.signOut(); location.reload(); }
+sb.auth.getSession().then(function(r){ if(r.data.session){ usr=r.data.session.user; load(); } });
+</script>
+</body>
+</html>
