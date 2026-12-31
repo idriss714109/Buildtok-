@@ -1,48 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiveTok AI - Build Apps with Prompts</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#121212;color:#f3f4f6;min-height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #262626;background:#171717;position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#fff}
-.dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ec4899)}
-.pill{background:#262626;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;color:#fb923c;cursor:pointer;border:1px solid #333}
-.sidebar{position:fixed;top:0;left:-310px;width:300px;height:100%;background:#18181b;border-right:1px solid #27272a;z-index:50;transition:0.25s;padding:16px;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto}
-.sidebar.open{left:0}
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:40;display:none}
-.overlay.open{display:block}
-.nav-item{padding:10px 12px;border-radius:8px;color:#e4e4e7;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.nav-item:hover,.nav-item.active{background:#27272a;color:#fff}
-.mc-box{background:#202023;border:1px solid #2e2e32;border-radius:12px;padding:14px;margin:12px 0}
-.mc-date{font-size:11px;color:#a1a1aa;margin-bottom:10px}
-.mc-row{margin-bottom:10px}
-.mc-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
-.bar-bg{width:100%;height:6px;background:#3f3f46;border-radius:99px;overflow:hidden}
-.bar-fill{height:100%;background:#f87171;border-radius:99px}
-.upgrade-btn{width:100%;background:#27272a;border:1px solid #3f3f46;color:#fff;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px}
-main{flex:1;max-width:680px;width:100%;margin:0 auto;padding:24px 16px}
-h1{font-size:28px;text-align:center;margin:18px 0 24px;line-height:1.25;color:#fff}
-.prompt-box{background:#1e1e1e;border:1px solid #333;border-radius:16px;padding:14px}
-textarea{width:100%;background:transparent;border:none;color:#fff;font-size:15px;resize:none;min-height:95px;outline:none}
-.controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #2a2a2a}
-.btn{background:#f97316;color:#fff;border:none;padding:9px 18px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
-.btn:disabled{opacity:0.5}
-.btn-sec{background:#262626;color:#e5e7eb;border:1px solid #333;padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer}
-.workspace{margin-top:24px;background:#171717;border:1px solid #262626;border-radius:14px;overflow:hidden;display:none}
-.ws-tabs{display:flex;gap:8px;padding:10px;background:#1e1e1e;border-bottom:1px solid #262626;align-items:center;justify-content:space-between}
-iframe{width:100%;height:440px;border:none;background:#fff}
-pre{padding:14px;font-size:12px;overflow-x:auto;color:#a7f3d0;max-height:440px;display:none}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
-.modal.open{display:flex}
-.card{background:#18181b;border:1px solid #2e2e32;border-radius:16px;padding:20px;width:100%;max-width:400px}
-input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10px 12px;border-radius:8px;margin:6px 0 12px;font-size:14px}
-.tag{font-size:11px;background:#27272a;padding:2px 8px;border-radius:6px;color:#a1a1aa}
-.plan-card{background:#202023;border:1px solid #333;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10b981">
+  <link rel="manifest" href="/manifest.json">
+  <title>LiveTok AI - Build Apps with Prompts (Base44 Edition)</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:#121212;color:#f4f4f6;min-height:100vh;display:flex;flex-direction:column}
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #262629}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#fff}
+    .dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ec4899)}
+    .pill{background:#262629;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;color:#fbbf24;cursor:pointer}
+    .sidebar{position:fixed;top:0;left:-260px;width:260px;height:100%;background:#18181b;border-right:1px solid #27272a;z-index:50;padding:16px;transition:0.25s;overflow-y:auto}
+    .sidebar.open{left:0}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;display:none}
+    .overlay.display{display:block}
+    .nav-item{padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+    .nav-item:hover,.nav-item.active{background:#27272a;color:#fff}
+    .mc-box{background:#202023;border:1px solid #2e2e32;border-radius:12px;padding:14px;margin:12px 0}
+    .mc-row{margin-bottom:10px}
+    .mc-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+    .bar-bg{width:100%;height:6px;background:#3f3f46;border-radius:99px;overflow:hidden}
+    .bar-fill{height:100%;background:#f87171;border-radius:99px}
+    .upgrade-btn{width:100%;background:#27272a;border:1px solid #3f3f46;color:#fff;padding:8px;border-radius:8px;font-size:13px;cursor:pointer;margin-top:4px}
+    main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:24px 16px}
+    h1{font-size:23px;text-align:center;margin:10px 0 24px;line-height:1.25;color:#fff}
+    .prompt-box{background:#1e1e20;border:1px solid #333;border-radius:14px;padding:14px}
+    textarea{width:100%;background:transparent;border:none;color:#fff;font-size:15px;resize:none;min-height:90px;outline:none}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #2e2e32;gap:8px;flex-wrap:wrap}
+    .btn{background:#f97316;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer}
+    .btn:disabled{opacity:0.5}
+    .btn-sec{background:#262629;color:#e4e4e7;border:1px solid #333;padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+    .workspace{margin-top:24px;background:#171717;border:1px solid #262629;border-radius:14px;overflow:hidden;display:none}
+    .ws-tabs{display:flex;gap:8px;padding:10px;background:#1e1e20;border-bottom:1px solid #262629;align-items:center;justify-content:space-between}
+    iframe{width:100%;height:480px;border:none;background:#fff}
+    pre{padding:14px;font-size:12px;overflow-x:auto;color:#a7f3d0;max-height:480px;display:none}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+    .modal.open{display:flex}
+    .card{background:#18181b;border:1px solid #2e2e32;border-radius:16px;padding:20px;width:100%;max-width:400px}
+    input{width:100%;background:#202023;border:1px solid #333;color:#fff;padding:10px 12px;border-radius:8px;margin:6px 0 12px;outline:none}
+    .tag{font-size:11px;background:#27272a;padding:2px 6px;border-radius:4px;color:#a1a1aa}
+    .plan-card{background:#202023;border:1px solid #333;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    .mode-badge{font-size:11px;background:#064e3b;color:#34d399;padding:4px 10px;border-radius:99px;display:inline-block;margin-bottom:10px}
+  </style>
 </head>
 <body>
 
@@ -55,7 +57,7 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
       <button class="btn-sec" onclick="toggleMenu()">X</button>
     </div>
 
-    <div class="nav-item active" onclick="showTab('builder')"><span>+ New App</span></div>
+    <div class="nav-item active" onclick="startNewApp()"><span>+ New App</span></div>
     <div class="nav-item" onclick="showTab('apps')"><span>All apps</span><span class="tag" id="appCount">0</span></div>
     <div class="nav-item" onclick="showTab('templates')"><span>Templates</span><span class="tag">New</span></div>
     <div class="nav-item" onclick="showTab('code')"><span>Base Code</span></div>
@@ -68,6 +70,7 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
       </div>
       <div class="mc-row">
         <div class="mc-label"><span>Daily limit</span><span id="dailyText">0/25</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
       </div>
       <div class="mc-row">
         <div class="mc-label"><span>Integration credits</span><span style="color:#f87171" id="intText">0/100</span></div>
@@ -83,7 +86,7 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
 
   <div style="border-top:1px solid #27272a;padding-top:12px;margin-top:10px">
     <div style="font-size:13px;font-weight:600" id="sideUser">@Guest</div>
-    <div style="font-size:12px;color:#fb923c" id="sideMc">0 MC Available</div>
+    <div style="font-size:12px;color:#fbbf24" id="sideMc">0 MC Available</div>
   </div>
 </aside>
 
@@ -98,13 +101,16 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
 <main>
   <div id="viewBuilder">
     <h1 id="greeting">Hi Creator.<br>What will you build next?</h1>
+    <div style="text-align:center">
+      <span class="mode-badge" id="builderModeBadge">Mode: New App Builder (Base44 DB Ready)</span>
+    </div>
     <div class="prompt-box">
-      <input type="text" id="appSlug" placeholder="App slug (e.g. testcalc, myshop)..." style="margin:0 0 8px 0;background:#141414">
-      <textarea id="promptInput" placeholder="Describe the app you want to build..."></textarea>
+      <input type="text" id="appSlug" placeholder="App slug (e.g. kasuwa, myshop)..." style="margin:0 0 8px 0;background:#141416">
+      <textarea id="promptInput" placeholder="Describe the app you want to build (or describe changes to update your current app)..."></textarea>
       <div class="controls">
-        <div style="display:flex;gap:6px">
-          <button class="btn-sec" onclick="useTemplate('Build a dark-mode scientific calculator app with history log')">+ Calc</button>
-          <button class="btn-sec" onclick="useTemplate('Build a TikTok video feed with likes, comments, and a mandatory 5s ad every 4 videos')">+ Video Feed</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn-sec" onclick="useTemplate('Build a full-stack shop inventory and sales manager with add product, stock count, and sales history saved to database')">Shop Manager</button>
+          <button class="btn-sec" onclick="useTemplate('Build a TikTok video feed with likes, comments, and a mandatory 5-second ad after every 4 videos')">LiveTok Feed</button>
         </div>
         <button class="btn" id="buildBtn" onclick="buildApp()">Build (-5 MC)</button>
       </div>
@@ -116,7 +122,7 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
           <button class="btn-sec" onclick="switchWs('preview')">Preview</button>
           <button class="btn-sec" onclick="switchWs('code')">Base Code</button>
         </div>
-        <a id="liveLink" href="#" target="_blank" class="pill" style="text-decoration:none">Open Live</a>
+        <a id="liveLink" href="#" target="_blank" class="pill" style="text-decoration:none">Open Live ↗</a>
       </div>
       <iframe id="previewFrame"></iframe>
       <pre id="codeBlock"></pre>
@@ -130,15 +136,15 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
 
   <div id="viewTemplates" style="display:none">
     <h2 style="margin-bottom:14px">Starter Templates</h2>
-    <div class="plan-card"><div><strong>TikTok + 80% Ads Feed</strong><p style="font-size:12px;color:#9ca3af">4 videos = 1 mandatory 5s ad</p></div><button class="btn-sec" onclick="pickTpl('Build a vertical short-video feed with likes, comments, and 1 mandatory 5s ad every 4 videos')">Use</button></div>
-    <div class="plan-card"><div><strong>WhatsApp Chat + MC Pay</strong><p style="font-size:12px;color:#9ca3af">Real-time chat and coin transfer</p></div><button class="btn-sec" onclick="pickTpl('Build a WhatsApp style messaging app with 24h status and MC coin transfer button')">Use</button></div>
-    <div class="plan-card"><div><strong>Marketplace Store</strong><p style="font-size:12px;color:#9ca3af">Buy and sell products online</p></div><button class="btn-sec" onclick="pickTpl('Build a dark-mode e-commerce marketplace with product grid and cart')">Use</button></div>
+    <div class="plan-card" onclick="pickTpl('Build a TikTok video feed with likes, comments, and a mandatory 5-second ad after every 4 videos')"><div><strong>TikTok + 80% Ads Feed</strong><p style="font-size:12px;color:#9ca3af">4 videos + 5s ad + Community Pool</p></div><span>Use</span></div>
+    <div class="plan-card" onclick="pickTpl('Build a WhatsApp style real-time chat app with MC tipping and database persistence')"><div><strong>WhatsApp Chat + MC Pay</strong><p style="font-size:12px;color:#9ca3af">Real-time chat & crypto tipping</p></div><span>Use</span></div>
+    <div class="plan-card" onclick="pickTpl('Build a full-stack e-commerce marketplace store with cart, product listings, and order tracking in database')"><div><strong>Marketplace Store</strong><p style="font-size:12px;color:#9ca3af">Buy and sell with cloud database</p></div><span>Use</span></div>
   </div>
 </main>
 
 <div class="modal" id="walletModal">
   <div class="card">
-    <h3 style="margin-bottom:4px">Quantum Wallet Auth</h3>
+    <h3 style="margin-bottom:6px">Quantum Wallet Auth</h3>
     <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">Unique Surname + 12-Word Seed Phrase</p>
     <label style="font-size:12px">Full Name</label>
     <input type="text" id="wFullName" placeholder="e.g. Idriss Ali">
@@ -156,174 +162,225 @@ input{width:100%;background:#262626;border:1px solid #333;color:#fff;padding:10p
 <div class="modal" id="upgradeModal">
   <div class="card">
     <h3 style="margin-bottom:6px">Upgrade Monthly MC Plan</h3>
-    <p style="font-size:12px;color:#9ca3af;margin-bottom:14px">Instant top-up via Paystack (Naira)</p>
-    <div class="plan-card"><div><strong>Starter Plan</strong><p style="font-size:12px;color:#fb923c">100 MC / Month</p></div><button class="btn" onclick="buyPlan(100, 1000)">NGN 1,000</button></div>
-    <div class="plan-card"><div><strong>Pro Builder</strong><p style="font-size:12px;color:#fb923c">500 MC / Month</p></div><button class="btn" onclick="buyPlan(500, 4000)">NGN 4,000</button></div>
+    <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">Instant top-up via Paystack (Naira)</p>
+    <div class="plan-card" onclick="buyPlan(100, 2500)"><div><strong>Starter Plan</strong><p style="font-size:12px;color:#fbbf24">+100 MC / Month</p></div><strong>NGN 2,500</strong></div>
+    <div class="plan-card" onclick="buyPlan(500, 10000)"><div><strong>Pro Builder</strong><p style="font-size:12px;color:#fbbf24">+500 MC / Month</p></div><strong>NGN 10,000</strong></div>
     <div style="text-align:right;margin-top:8px"><button class="btn-sec" onclick="closeModal('upgradeModal')">Close</button></div>
   </div>
 </div>
 
 <script>
-var DOMAIN = ['livetok', 'name', 'ng'].join('.');
-var currentUser = JSON.parse(localStorage.getItem('lt_user') || 'null');
-var myApps = JSON.parse(localStorage.getItem('lt_apps') || '[]');
-var latestCode = '';
+  var DOMAIN = ['livetok', 'name', 'ng'].join('.');
+  var currentUser = JSON.parse(localStorage.getItem('lt_user') || 'null');
+  var myApps = JSON.parse(localStorage.getItem('lt_apps') || '[]');
+  var latestCode = '';
 
-function toggleMenu() {
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('overlay').classList.toggle('open');
-}
-
-function showTab(tab) {
-  toggleMenu();
-  document.getElementById('viewBuilder').style.display = (tab === 'builder' || tab === 'code') ? 'block' : 'none';
-  document.getElementById('viewApps').style.display = tab === 'apps' ? 'block' : 'none';
-  document.getElementById('viewTemplates').style.display = tab === 'templates' ? 'block' : 'none';
-  if (tab === 'code' && latestCode) {
-    document.getElementById('workspace').style.display = 'block';
-    switchWs('code');
+  function toggleMenu() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('display');
   }
-  if (tab === 'apps') renderApps();
-}
 
-function pickTpl(txt) {
-  document.getElementById('viewTemplates').style.display = 'none';
-  document.getElementById('viewBuilder').style.display = 'block';
-  document.getElementById('promptInput').value = txt;
-}
+  function startNewApp() {
+    latestCode = '';
+    document.getElementById('appSlug').value = '';
+    document.getElementById('promptInput').value = '';
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('builderModeBadge').textContent = 'Mode: New App Builder (Base44 DB Ready)';
+    document.getElementById('buildBtn').textContent = 'Build (-5 MC)';
+    showTab('builder');
+  }
 
-function useTemplate(txt) {
-  document.getElementById('promptInput').value = txt;
-}
-
-function openWalletModal() {
-  document.getElementById('walletModal').classList.add('open');
-}
-
-function openUpgradeModal() {
-  document.getElementById('upgradeModal').classList.add('open');
-}
-
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
-
-function generateSeed() {
-  var words = ['alpha','quantum','cyber','solar','matrix','orbit','nova','pulse','zenith','crypto','vortex','apex','neon','titan','echo','flux'];
-  var out = [];
-  for (var i = 0; i < 12; i++) out.push(words[Math.floor(Math.random() * words.length)]);
-  return out.join(' ');
-}
-
-function saveWallet() {
-  var fullName = document.getElementById('wFullName').value.trim();
-  var surname = document.getElementById('wSurname').value.trim();
-  var seed = document.getElementById('wSeed').value.trim() || generateSeed();
-  if (!surname) { alert('Enter Unique Surname'); return; }
-  var isOwner = surname.toLowerCase() === 'idriss';
-  currentUser = {
-    fullName: fullName || surname,
-    surname: surname,
-    seed: seed,
-    mc: isOwner ? 999999 : 55,
-    limit: isOwner ? 999999 : 55,
-    used: 0,
-    dailyUsed: 0,
-    dailyLimit: isOwner ? 999999 : 25,
-    intUsed: 0,
-    intLimit: isOwner ? 999999 : 100
-  };
-  localStorage.setItem('lt_user', JSON.stringify(currentUser));
-  alert('Wallet Unlocked! Save your 12-Word Seed:\n\n' + seed);
-  updateUI();
-  closeModal('walletModal');
-}
-
-function updateUI() {
-  if (!currentUser) return;
-  document.getElementById('greeting').innerHTML = 'Hi @' + currentUser.surname + '.<br>What will you build next?';
-  document.getElementById('headerWallet').textContent = currentUser.mc + ' MC | @' + currentUser.surname;
-  document.getElementById('sideUser').textContent = '@' + currentUser.surname;
-  document.getElementById('sideMc').textContent = currentUser.mc + ' MC Available';
-  document.getElementById('mcText').textContent = currentUser.used + '/' + currentUser.limit;
-  document.getElementById('dailyText').textContent = currentUser.dailyUsed + '/' + currentUser.dailyLimit;
-  document.getElementById('intText').textContent = currentUser.intUsed + '/' + currentUser.intLimit;
-  var pct = Math.min(100, Math.round((currentUser.used / currentUser.limit) * 100));
-  document.getElementById('mcBar').style.width = pct + '%';
-  document.getElementById('appCount').textContent = myApps.length;
-}
-
-function earnCredits() {
-  if (!currentUser) { openWalletModal(); return; }
-  var refLink = ['https://' + DOMAIN + '/?ref=' + currentUser.surname].join('');
-  alert('Share your referral link to earn +10 MC per friend:\n\n' + refLink);
-}
-
-function buyPlan(mcAdd, naira) {
-  if (!currentUser) { openWalletModal(); return; }
-  alert('Connecting to Paystack for NGN ' + naira + ' (' + mcAdd + ' MC)...');
-}
-
-function switchWs(mode) {
-  document.getElementById('previewFrame').style.display = mode === 'preview' ? 'block' : 'none';
-  document.getElementById('codeBlock').style.display = mode === 'code' ? 'block' : 'none';
-}
-
-function buildApp() {
-  if (!currentUser) { openWalletModal(); return; }
-  var slug = (document.getElementById('appSlug').value.trim() || 'app' + Date.now()).toLowerCase().replace(/[^a-z0-9]/g, '');
-  var prompt = document.getElementById('promptInput').value.trim();
-  if (!prompt) { alert('Describe the app first'); return; }
-  if (currentUser.mc < 5 && currentUser.surname.toLowerCase() !== 'idriss') { alert('Monthly MC exhausted! Upgrade plan.'); return; }
-
-  var btn = document.getElementById('buildBtn');
-  btn.disabled = true;
-  btn.textContent = 'Building...';
-
-  fetch('/api/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt: prompt, slug: slug, surname: currentUser.surname })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(data) {
-    var html = data.html || data.code || '<html><body style="background:#111;color:#fff;font-family:sans-serif;padding:20px"><h2>' + slug + '</h2><p>' + prompt + '</p></body></html>';
-    latestCode = html;
-    if (currentUser.surname.toLowerCase() !== 'idriss') {
-      currentUser.mc -= 5;
-      currentUser.used += 5;
-      currentUser.dailyUsed += 5;
+  function showTab(tab) {
+    if (document.getElementById('sidebar').classList.contains('open')) toggleMenu();
+    document.getElementById('viewBuilder').style.display = (tab === 'builder' || tab === 'code') ? 'block' : 'none';
+    document.getElementById('viewApps').style.display = tab === 'apps' ? 'block' : 'none';
+    document.getElementById('viewTemplates').style.display = tab === 'templates' ? 'block' : 'none';
+    if (tab === 'code' && latestCode) {
+      document.getElementById('workspace').style.display = 'block';
+      switchWs('code');
     }
+    if (tab === 'apps') renderApps();
+  }
+
+  function pickTpl(txt) {
+    document.getElementById('viewTemplates').style.display = 'none';
+    document.getElementById('viewBuilder').style.display = 'block';
+    document.getElementById('promptInput').value = txt;
+  }
+
+  function useTemplate(txt) {
+    document.getElementById('promptInput').value = txt;
+  }
+
+  function openWalletModal() {
+    document.getElementById('walletModal').classList.add('open');
+  }
+
+  function openUpgradeModal() {
+    document.getElementById('upgradeModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function generateSeed() {
+    var words = ['alpha','quantum','cyber','solar','matrix','orbit','nova','pulse','zenith','crypto','vortex','apex','neon','titan','fusion','echo','prism','delta','omega','atlas','spark','forge','nexus','flux'];
+    var out = [];
+    for (var i = 0; i < 12; i++) out.push(words[Math.floor(Math.random() * words.length)]);
+    return out.join(' ');
+  }
+
+  async function saveWallet() {
+    var fullName = document.getElementById('wFullName').value.trim();
+    var surname = document.getElementById('wSurname').value.trim();
+    var seed = document.getElementById('wSeed').value.trim() || generateSeed();
+    if (!surname) { alert('Enter Unique Surname'); return; }
+    var isOwner = surname.toLowerCase() === 'idriss';
+
+    // SHA-512 Hash na Seed Phrase
+    var msgUint8 = new TextEncoder().encode(seed);
+    var hashBuffer = await crypto.subtle.digest('SHA-512', msgUint8);
+    var hashArray = Array.from(new Uint8Array(hashBuffer));
+    var seedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+    currentUser = {
+      fullName: fullName || surname,
+      surname: surname,
+      seed: seed,
+      seedHash: seedHash,
+      mc: isOwner ? 999999 : 55,
+      limit: isOwner ? 999999 : 55,
+      used: 0,
+      dailyUsed: 0,
+      dailyLimit: isOwner ? 999999 : 25,
+      intUsed: 0,
+      intLimit: isOwner ? 999999 : 100
+    };
     localStorage.setItem('lt_user', JSON.stringify(currentUser));
-    myApps.unshift({ slug: slug, prompt: prompt, html: html });
-    localStorage.setItem('lt_apps', JSON.stringify(myApps));
+    alert('Wallet Unlocked! Save your 12-Word Seed:\n\n' + seed);
     updateUI();
+    closeModal('walletModal');
+  }
 
+  function updateUI() {
+    if (!currentUser) return;
+    document.getElementById('greeting').innerHTML = 'Hi @' + currentUser.surname + '.<br>What will you build next?';
+    document.getElementById('headerWallet').textContent = currentUser.mc + ' MC | @' + currentUser.surname;
+    document.getElementById('sideUser').textContent = '@' + currentUser.surname;
+    document.getElementById('sideMc').textContent = currentUser.mc + ' MC Available';
+    document.getElementById('mcText').textContent = currentUser.used + '/' + currentUser.limit;
+    document.getElementById('dailyText').textContent = currentUser.dailyUsed + '/' + currentUser.dailyLimit;
+    document.getElementById('intText').textContent = currentUser.intUsed + '/' + currentUser.intLimit;
+    var pct = Math.min(100, Math.round((currentUser.used / currentUser.limit) * 100));
+    document.getElementById('mcBar').style.width = pct + '%';
+    document.getElementById('appCount').textContent = myApps.length;
+  }
+
+  function earnCredits() {
+    if (!currentUser) { openWalletModal(); return; }
+    var refLink = 'https://' + DOMAIN + '/?ref=' + currentUser.surname;
+    alert('Share your referral link to earn +10 MC per friend:\n\n' + refLink);
+  }
+
+  function buyPlan(mcAdd, naira) {
+    if (!currentUser) { openWalletModal(); return; }
+    alert('Connecting to Paystack for NGN ' + naira + ' (+' + mcAdd + ' MC)...');
+  }
+
+  function switchWs(mode) {
+    document.getElementById('previewFrame').style.display = mode === 'preview' ? 'block' : 'none';
+    document.getElementById('codeBlock').style.display = mode === 'code' ? 'block' : 'none';
+  }
+
+  function loadAppIntoBuilder(slug) {
+    var found = myApps.find(a => a.slug === slug);
+    if (!found) return;
+    latestCode = found.html;
+    document.getElementById('appSlug').value = found.slug;
+    document.getElementById('promptInput').value = '';
+    document.getElementById('builderModeBadge').textContent = 'Mode: Editing "' + found.slug + '" (Chat-to-Edit)';
+    document.getElementById('buildBtn').textContent = 'Update App (-5 MC)';
     document.getElementById('workspace').style.display = 'block';
-    document.getElementById('previewFrame').srcdoc = html;
-    document.getElementById('codeBlock').textContent = html;
-    document.getElementById('liveLink').href = ['https://' + slug, DOMAIN].join('.');
+    document.getElementById('previewFrame').srcdoc = found.html;
+    document.getElementById('codeBlock').textContent = found.html;
+    document.getElementById('liveLink').href = 'https://' + found.slug + '.' + DOMAIN;
+    showTab('builder');
     switchWs('preview');
-  })
-  .catch(function(err) {
-    alert('Error: ' + err.message);
-  })
-  .finally(function() {
-    btn.disabled = false;
-    btn.textContent = 'Build (-5 MC)';
-  });
-}
+  }
 
-function renderApps() {
-  var list = document.getElementById('appsList');
-  if (!myApps.length) { list.innerHTML = '<p style="color:#9ca3af">No apps built yet.</p>'; return; }
-  list.innerHTML = myApps.map(function(a) {
-    var url = ['https://' + a.slug, DOMAIN].join('.');
-    return '<div class="plan-card"><div><strong>' + a.slug + '</strong><p style="font-size:12px;color:#9ca3af">' + a.prompt.slice(0, 45) + '...</p></div><a href="' + url + '" target="_blank" class="btn-sec" style="text-decoration:none">Open</a></div>';
-  }).join('');
-}
+  function buildApp() {
+    if (!currentUser) { openWalletModal(); return; }
+    var rawSlug = document.getElementById('appSlug').value.trim();
+    var slug = (rawSlug || 'app-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    document.getElementById('appSlug').value = slug;
+    var prompt = document.getElementById('promptInput').value.trim();
+    if (!prompt) { alert('Describe the app or changes first!'); return; }
+    if (currentUser.mc < 5 && currentUser.surname.toLowerCase() !== 'idriss') { alert('Monthly MC exhausted! Upgrade plan.'); return; }
 
-updateUI();
+    var btn = document.getElementById('buildBtn');
+    btn.disabled = true;
+    btn.textContent = latestCode ? 'Updating App...' : 'Building App...';
+
+    fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: prompt,
+        slug: slug,
+        surname: currentUser.surname,
+        existingCode: latestCode || null
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.error) { alert('Error: ' + data.error); return; }
+      var html = data.html || '<html><body style="background:#111;color:#fff;font-family:sans-serif;padding:20px"><h2>App Built!</h2></body></html>';
+      latestCode = html;
+      if (currentUser.surname.toLowerCase() !== 'idriss') {
+        currentUser.mc -= 5;
+        currentUser.used += 5;
+        currentUser.dailyUsed += 5;
+      }
+      localStorage.setItem('lt_user', JSON.stringify(currentUser));
+
+      // Sabunta ko kara a jerin apps
+      myApps = myApps.filter(a => a.slug !== slug);
+      myApps.unshift({ slug: slug, prompt: prompt, html: html });
+      localStorage.setItem('lt_apps', JSON.stringify(myApps));
+      updateUI();
+
+      document.getElementById('builderModeBadge').textContent = 'Mode: Editing "' + slug + '" (Chat-to-Edit)';
+      document.getElementById('workspace').style.display = 'block';
+      document.getElementById('previewFrame').srcdoc = html;
+      document.getElementById('codeBlock').textContent = html;
+      document.getElementById('liveLink').href = 'https://' + slug + '.' + DOMAIN;
+      document.getElementById('promptInput').value = '';
+      switchWs('preview');
+    })
+    .catch(function(err) {
+      alert('Error: ' + err.message);
+    })
+    .finally(function() {
+      btn.disabled = false;
+      btn.textContent = latestCode ? 'Update App (-5 MC)' : 'Build (-5 MC)';
+    });
+  }
+
+  function renderApps() {
+    var list = document.getElementById('appsList');
+    if (!myApps.length) { list.innerHTML = '<p style="color:#9ca3af">No apps built yet.</p>'; return; }
+    list.innerHTML = myApps.map(function(a) {
+      var url = 'https://' + a.slug + '.' + DOMAIN;
+      return '<div class="plan-card" onclick="loadAppIntoBuilder(\'' + a.slug + '\')"><div><strong>' + a.slug + '.' + DOMAIN + '</strong><p style="font-size:12px;color:#9ca3af">' + a.prompt + '</p></div><a href="' + url + '" target="_blank" onclick="event.stopPropagation()" class="pill" style="text-decoration:none">Open ↗</a></div>';
+    }).join('');
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function(){});
+  }
+
+  updateUI();
 </script>
 </body>
 </html>
