@@ -48,7 +48,7 @@ Make the UI modern, sleek, mobile-first, and ready for production. Output ONLY r
 
     const geminiKey = process.env.GEMINI_API_KEY;
     const apiHost = ['https://generativelanguage', 'googleapis', 'com'].join('.');
-    const apiUrl = `${apiHost}/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`;
+    const apiUrl = `${apiHost}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`;
 
     const aiRes = await fetch(apiUrl, {
       method: 'POST',
