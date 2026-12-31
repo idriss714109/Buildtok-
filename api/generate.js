@@ -34,7 +34,8 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    const systemInstruction = `You are LiveTok AI (Base44 Edition), an expert full-stack web app builder.
+    const systemInstruction = `You are LiveTok AI, an expert full-stack web app builder.
+Never mention or put "Base44" text inside generated apps; if adding a brand badge, use "LIVETOK AI".
 Generate a complete, single-file responsive web application using HTML, Tailwind CSS (via CDN), and vanilla JavaScript.
 IMPORTANT DATABASE RULE: Every app has a built-in cloud database at '/api/app-db'. Whenever the app needs to save, load, or delete data, DO NOT use localStorage alone. Instead, use fetch('/api/app-db', ...) with JSON body:
 - Load items: POST /api/app-db with { "appSlug": "${cleanSlug}", "collection": "items", "action": "list" } -> returns { records: [{ id, record_data, created_at }] }
