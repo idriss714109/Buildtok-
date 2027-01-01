@@ -189,12 +189,12 @@
   <div class="modal-content">
     <h3>🛡️ Quantum Wallet Auth</h3>
     <p style="font-size:0.82rem; color:var(--muted); margin:6px 0;">
-      Protected by 24/7 AI Guard. One unique <strong>@username</strong> per person. Never share your 12 words.
+      One unique <strong>@username</strong> per person. Click <strong>Generate 12 Words</strong> for maximum security, or write your own 12 secret words.
     </p>
 
     <input type="text" id="fullNameInput" placeholder="Full Name (e.g., Idriss Ali)" />
     <input type="text" id="usernameInput" placeholder="Unique @username (e.g., idriss)" />
-    <textarea id="seedPhraseInput" rows="3" placeholder="Paste your 12-Word Seed Phrase (or click Generate 12 Words)"></textarea>
+    <textarea id="seedPhraseInput" rows="3" placeholder="Enter your 12-Word Seed Phrase or click Generate 12 Words"></textarea>
     <input type="password" id="passkeyInput" placeholder="Optional Security Passkey" />
 
     <div id="generatedSeedArea" class="seed-box hidden"></div>
@@ -248,7 +248,13 @@
   }
 
   function hasInjectionPayload(str) {
-    return /(<script|javascript:|onerror=|onload=|union\s+select|drop\s+table|--|;)/i.test(String(str || ''));
+    const low = String(str || '').toLowerCase();
+    return low.indexOf('<script') !== -1 ||
+           low.indexOf('javascript:') !== -1 ||
+           low.indexOf('onerror=') !== -1 ||
+           low.indexOf('onload=') !== -1 ||
+           low.indexOf('union select') !== -1 ||
+           low.indexOf('drop table') !== -1;
   }
 
   async function reportSecurityThreat(reason, targetUser) {
@@ -268,6 +274,20 @@
 
   function cleanUsername(raw) {
     return String(raw || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+  }
+
+  function parseSeedWords(rawInput) {
+    const text = String(rawInput || '').toLowerCase();
+    let cleaned = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch >= 'a' && ch <= 'z') {
+        cleaned += ch;
+      } else {
+        cleaned += ' ';
+      }
+    }
+    return cleaned.split(' ').filter(function(w) { return w.length > 0; });
   }
 
   function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -301,19 +321,22 @@
   }
 
   function copy12Words() {
-    const phrase = document.getElementById('seedPhraseInput').value.trim();
-    if (!phrase) return alert('Generate or enter your 12 words first.');
+    const raw = document.getElementById('seedPhraseInput').value.trim() || document.getElementById('generatedSeedArea').textContent.trim();
+    const words = parseSeedWords(raw);
+    if (words.length !== 12) return alert('Generate or enter all 12 words first.');
+    const phrase = words.join(' ');
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(phrase).then(() => {
+      navigator.clipboard.writeText(phrase).then(function() {
         alert('12-Word Seed Phrase copied! Store it offline safely.');
-      }).catch(() => fallbackCopy());
+      }).catch(function() { fallbackCopy(phrase); });
     } else {
-      fallbackCopy();
+      fallbackCopy(phrase);
     }
   }
 
-  function fallbackCopy() {
+  function fallbackCopy(phrase) {
     const el = document.getElementById('seedPhraseInput');
+    el.value = phrase;
     el.focus();
     el.select();
     document.execCommand('copy');
@@ -328,7 +351,9 @@
 
     const rawFull = document.getElementById('fullNameInput').value.trim();
     const rawUser = document.getElementById('usernameInput').value.trim();
-    const seedPhrase = document.getElementById('seedPhraseInput').value.trim().toLowerCase().replace(/\s+/g, ' ');
+    const rawSeed = document.getElementById('seedPhraseInput').value.trim() || document.getElementById('generatedSeedArea').textContent.trim();
+    const seedWords = parseSeedWords(rawSeed);
+    const seedPhrase = seedWords.join(' ');
     const passkey = document.getElementById('passkeyInput').value.trim();
 
     if (hasInjectionPayload(rawFull) || hasInjectionPayload(rawUser) || hasInjectionPayload(seedPhrase)) {
@@ -340,8 +365,13 @@
     if (!uname || uname.length < 3) {
       return alert('Enter a unique username (at least 3 characters).');
     }
-    if (seedPhrase.split(' ').length !== 12) {
-      return alert('Please enter all 12 Seed Phrase words.');
+    if (seedWords.length !== 12) {
+      return alert('Please enter all 12 Seed Phrase words (detected: ' + seedWords.length + ').');
+    }
+
+    const uniqueWordCount = new Set(seedWords).size;
+    if (uniqueWordCount < 6) {
+      return alert('Weak Seed Phrase: Please use at least 6 different words or click Generate 12 Words.');
     }
 
     const effectiveFullName = rawFull || (uname === 'idriss' ? 'Idriss Ali' : '@' + uname);
@@ -386,7 +416,6 @@
       return alert('Network error connecting to /api/recover-wallet: ' + e.message);
     }
 
-    // Never store seedPhrase in localStorage for zero-trust safety
     document.getElementById('seedPhraseInput').value = '';
     document.getElementById('passkeyInput').value = '';
     document.getElementById('generatedSeedArea').classList.add('hidden');
@@ -429,9 +458,9 @@
           'Authorization': 'Bearer ' + session.token
         },
         body: JSON.stringify({
-          name,
-          slug,
-          prompt,
+          name: name,
+          slug: slug,
+          prompt: prompt,
           existingHtml: isEdit ? session.activeHtml : ''
         })
       });
@@ -446,8 +475,8 @@
       session.activeSlug = data.slug || slug;
       session.activeHtml = data.html || '';
 
-      const existingIdx = session.projects.findIndex(p => p.slug === session.activeSlug);
-      const item = { name, slug: session.activeSlug, html: session.activeHtml };
+      const existingIdx = session.projects.findIndex(function(p) { return p.slug === session.activeSlug; });
+      const item = { name: name, slug: session.activeSlug, html: session.activeHtml };
       if (existingIdx >= 0) session.projects[existingIdx] = item;
       else session.projects.unshift(item);
 
@@ -482,7 +511,9 @@
 
     const listEl = document.getElementById('projectList');
     listEl.innerHTML = session.projects.length
-      ? session.projects.map((p, idx) => '<div class="row"><div><strong>' + sanitizeText(p.name) + '</strong><br><span style="font-size:0.76rem;color:#94a3b8;">' + [sanitizeText(p.slug), 'livetok', 'name', 'ng'].join('.') + '</span></div><button class="btn btn-secondary" onclick="selectProj(' + idx + ')">Open</button></div>').join('')
+      ? session.projects.map(function(p, idx) {
+          return '<div class="row"><div><strong>' + sanitizeText(p.name) + '</strong><br><span style="font-size:0.76rem;color:#94a3b8;">' + [sanitizeText(p.slug), 'livetok', 'name', 'ng'].join('.') + '</span></div><button class="btn btn-secondary" onclick="selectProj(' + idx + ')">Open</button></div>';
+        }).join('')
       : '<p style="color:#94a3b8;font-size:0.85rem;">No apps deployed yet.</p>';
   }
 
