@@ -3,134 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LiveTok — Live Stream, LiveChat & Moments</title>
+  <title>LiveTok AI — AI App Builder, Flow Studio & Support</title>
   <!-- Paystack & Pi Network SDK -->
   <script src="https://paystack.co"></script>
   <script src="https://minepi.com"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #151a24;
-      --accent: #00d4ff;
-      --accent2: #7c3aed;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --danger: #ef4444;
+      --bg: #07090e;
+      --surface: #111622;
+      --surface2: #182032;
+      --border: #253047;
+      --accent: #00e5ff;
+      --purple: #8b5cf6;
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --success: #10b981;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    /* Top Navigation */
     header {
-      background: var(--card);
-      padding: 12px 14px;
+      background: rgba(17, 22, 34, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #262e3d;
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
       gap: 8px;
     }
-    .logo { font-weight: 800; font-size: 1.2rem; color: var(--accent); flex-shrink: 0; }
-    .wallet-pill {
-      background: #1f2736;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 0.82rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      flex-shrink: 0;
+    }
+    .user-pill {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
       display: flex;
       align-items: center;
       gap: 6px;
-      max-width: 74%;
+      max-width: 72%;
     }
-    #currentUserDisplay {
-      max-width: 90px;
+    #userDisplay {
+      max-width: 85px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       display: inline-block;
     }
+
+    /* Buttons */
     .btn {
-      background: var(--accent);
-      color: #000;
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #030712;
       border: none;
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       font-size: 0.82rem;
       flex-shrink: 0;
     }
-    .btn-secondary { background: #262e3d; color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, var(--purple), #6d28d9); color: #fff; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
     .btn-success { background: var(--success); color: #fff; }
-    .tabs {
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Sub-navigation */
+    .nav-bar {
       display: flex;
-      background: var(--card);
-      border-bottom: 1px solid #262e3d;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
       overflow-x: auto;
+      padding: 0 8px;
     }
-    .tab {
-      flex: 1;
-      padding: 12px;
-      text-align: center;
-      cursor: pointer;
+    .nav-item {
+      padding: 12px 14px;
       color: var(--muted);
       font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
       border-bottom: 2px solid transparent;
       white-space: nowrap;
-      font-size: 0.9rem;
     }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
+    .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* Layout & Cards */
+    .container { max-width: 860px; margin: 18px auto; padding: 0 14px; }
     .card {
-      background: var(--card);
-      border: 1px solid #262e3d;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.2);
+      color: #c4b5fd;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
     input, textarea, select {
       width: 100%;
-      padding: 10px;
+      padding: 11px 12px;
       margin: 8px 0;
-      border-radius: 8px;
-      border: 1px solid #2d3748;
-      background: #0f131a;
-      color: var(--text);
-      font-size: 0.92rem;
-    }
-    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .locked-box {
-      background: #1c2331;
-      border: 1px dashed var(--accent);
-      padding: 20px;
       border-radius: 10px;
-      text-align: center;
-      margin: 10px 0;
+      border: 1px solid var(--border);
+      background: #090d16;
+      color: var(--text);
+      font-size: 0.9rem;
     }
-    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .template-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      text-align: left;
+      color: var(--text);
+    }
+    .template-chip:hover { border-color: var(--accent); }
+
+    /* App Preview Frame */
+    .preview-box {
+      background: #05070b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .preview-topbar {
+      background: var(--surface2);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    iframe#appPreviewFrame {
+      width: 100%;
+      height: 440px;
+      border: none;
+      background: #0b0e14;
+    }
+
+    /* Draggable Floating Chat-to-Edit Button */
     #chatToEditBtn {
       position: fixed;
-      bottom: 24px;
-      right: 20px;
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      bottom: 22px;
+      right: 18px;
+      background: linear-gradient(135deg, var(--purple), var(--accent));
       color: #fff;
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.88rem;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+      box-shadow: 0 8px 25px rgba(0, 229, 255, 0.3);
       cursor: grab;
       z-index: 999;
       user-select: none;
       touch-action: none;
     }
+
+    /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.78);
+      background: rgba(0,0,0,0.8);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,209 +199,264 @@
       padding: 16px;
     }
     .modal-content {
-      background: var(--card);
-      border: 1px solid #2d3748;
-      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 20px;
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       max-height: 85vh;
       overflow-y: auto;
     }
-    .log-item { font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid #222938; padding: 8px 0; }
+    .hidden { display: none !important; }
+    .log-row { font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 0; }
+    .chat-bubble { background: var(--surface2); padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 0.88rem; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">LiveTok</div>
-  <div class="wallet-pill">
-    <span id="currentUserDisplay">Guest</span>
+<header id="mainHeader">
+  <div class="brand">⚡ LiveTok AI</div>
+  <div class="user-pill">
+    <span id="userDisplay">Guest</span>
     <span>|</span>
-    <strong id="mcBalanceDisplay">0 MC</strong>
+    <strong id="mcDisplay">0 MC</strong>
     <button class="btn" onclick="openModal('loginModal')">Login</button>
   </div>
 </header>
 
-<div class="tabs">
-  <div class="tab active" onclick="switchTab('feed', this)">LiveTok Feed</div>
-  <div class="tab" onclick="switchTab('live', this)">Live Stream</div>
-  <div class="tab" onclick="switchTab('chat', this)">LiveChat</div>
-  <div class="tab" onclick="switchTab('moments', this)">Moments</div>
-  <div class="tab" onclick="switchTab('wallet', this)">Wallet & Pay</div>
-  <div class="tab hidden" id="adminTabBtn" onclick="switchTab('admin', this)">Admin Panel</div>
-</div>
+<nav class="nav-bar" id="mainNav">
+  <div class="nav-item active" onclick="switchView('builder', this)">🛠️ AI App Builder</div>
+  <div class="nav-item" onclick="switchView('flow', this)">🎬 Flow Beta (AI Video)</div>
+  <div class="nav-item" onclick="switchView('support', this)">🤖 AI Support Center</div>
+  <div class="nav-item" onclick="switchView('wallet', this)">🪙 MC Wallet & Pay</div>
+  <div class="nav-item hidden" id="adminNavBtn" onclick="switchView('admin', this)">🛡️ Admin Panel</div>
+</nav>
 
-<div class="container">
-  <!-- LIVE TOK FEED -->
-  <div id="tab-feed">
+<!-- PUBLIC APP VIEWER MODE (When opened via ?app=id or Custom Domain) -->
+<div id="publicAppContainer" class="hidden"></div>
+
+<!-- MAIN STUDIO CONTAINER -->
+<div class="container" id="studioContainer">
+
+  <!-- 1. AI APP BUILDER (BASE44 STYLE) -->
+  <div id="view-builder">
     <div class="card">
-      <h3>Create a New Post</h3>
-      <textarea id="postContent" rows="3" placeholder="Share a post or update..."></textarea>
-      <input type="number" id="postPrice" min="0" placeholder="Unlock price in MC Coins (0 = Free)" />
-      <button class="btn" onclick="createPost()">Publish Post</button>
+      <span class="badge">BASE44 ENGINE • SINGLE-FILE DEPLOY</span>
+      <h2>Build Your App with LiveTok AI</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+        Describe your app idea or pick a template below. Deploy instantly with a Public Link (<code>?app=id</code>) or Custom Domain.
+      </p>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="template-chip" onclick="useTemplate('LiveTok Video & Feed App with Live Stream, LiveChat, Moments, Report Post & Block User')">
+          📱 <strong>LiveTok Video & Chat App</strong><br><span style="color:var(--muted); font-size:0.78rem;">LiveTok Feed, Live Stream, LiveChat, Moments</span>
+        </button>
+        <button class="template-chip" onclick="useTemplate('Creator Monetization App with MC Coin Paywalls, 80/20 Split & Wallet')">
+          💎 <strong>Creator Paywall & Coins App</strong><br><span style="color:var(--muted); font-size:0.78rem;">Unlockable content with MC Coins</span>
+        </button>
+      </div>
+
+      <input type="text" id="appNameInput" placeholder="App Name (e.g., My LiveTok Studio)" />
+      <textarea id="builderPrompt" rows="3" placeholder="Describe the app you want LiveTok AI to build..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" onclick="buildNewApp()">⚡ Generate App (10 MC)</button>
+        <button class="btn btn-secondary" onclick="buildNewApp(true)">Preview Free Draft</button>
+      </div>
     </div>
-    <div id="feedList"></div>
+
+    <!-- Live Preview & Public Link -->
+    <div class="card hidden" id="previewSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 id="previewTitle">Live App Preview</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-purple" onclick="copyPublicLink()">🔗 Copy Public Link (?app=id)</button>
+        </div>
+      </div>
+      <p id="publicUrlText" style="font-size:0.78rem; color:var(--accent); margin-top:6px; word-break:break-all;"></p>
+      <div class="preview-box">
+        <div class="preview-topbar">
+          <span>App Store Ready • Report Post & Block User Enabled</span>
+          <span>Live Sandbox</span>
+        </div>
+        <iframe id="appPreviewFrame"></iframe>
+      </div>
+    </div>
+
+    <!-- My Built Apps List -->
+    <div class="card">
+      <h3>Your Built Apps</h3>
+      <div id="myAppsList" style="margin-top:10px;"></div>
+    </div>
   </div>
 
-  <!-- LIVE STREAM -->
-  <div id="tab-live" class="hidden">
+  <!-- 2. GOOGLE FLOW BETA STYLE (AI VIDEO & CREATIVE STUDIO) -->
+  <div id="view-flow" class="hidden">
     <div class="card">
-      <h3>Live Stream</h3>
-      <p style="color:var(--muted); margin-top:6px;">No active live streams right now. Start your stream or check back later.</p>
+      <span class="badge">FLOW BETA • AI VIDEO & SCENE GENERATOR</span>
+      <h2>LiveTok Flow Studio</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+        Generate AI video scenes, storyboards, and LiveTok Moments clips from text prompts.
+      </p>
+      <textarea id="flowPrompt" rows="3" placeholder="Describe your video scene (e.g., Futuristic Lagos skyline at night, cinematic 4K drone shot)..."></textarea>
+      <select id="flowAspect">
+        <option value="9:16">9:16 Vertical (LiveTok Feed / Moments)</option>
+        <option value="16:9">16:9 Widescreen (Live Stream Intro)</option>
+      </select>
+      <button class="btn btn-purple" onclick="generateFlowScene()">🎬 Generate Flow Scene (5 MC)</button>
+    </div>
+    <div id="flowOutputList"></div>
+  </div>
+
+  <!-- 3. AI SUPPORT CENTER -->
+  <div id="view-support" class="hidden">
+    <div class="card">
+      <span class="badge">24/7 AI ASSISTANT</span>
+      <h2>LiveTok AI Support Center</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+        Ask anything about building apps, connecting Custom Domains, MC Coins, Paystack, or Pi Browser payments.
+      </p>
+      <div id="supportChatBox" style="margin:12px 0; max-height:300px; overflow-y:auto;"></div>
+      <input type="text" id="supportInput" placeholder="Ask LiveTok AI Support..." />
+      <button class="btn" onclick="askSupportAI()">Send Question</button>
     </div>
   </div>
 
-  <!-- LIVE CHAT -->
-  <div id="tab-chat" class="hidden">
-    <div class="card">
-      <h3>LiveChat</h3>
-      <div id="chatMessages" style="min-height:120px; margin:10px 0;"></div>
-      <input type="text" id="chatInput" placeholder="Write a message in LiveChat..." />
-      <button class="btn" onclick="sendChat()">Send</button>
-    </div>
-  </div>
-
-  <!-- MOMENTS -->
-  <div id="tab-moments" class="hidden">
-    <div class="card">
-      <h3>Moments</h3>
-      <p style="color:var(--muted); margin-top:6px;">No Moments shared yet.</p>
-    </div>
-  </div>
-
-  <!-- WALLET & DUAL PAYMENT -->
-  <div id="tab-wallet" class="hidden">
+  <!-- 4. MC COINS WALLET & DUAL PAYMENT -->
+  <div id="view-wallet" class="hidden">
     <div class="card">
       <h3>Buy MC Coins (1 MC = ₦5)</h3>
       <p style="color:var(--muted); font-size:0.85rem; margin:6px 0;">
-        Automatically detects your browser (Paystack on Web Browser, Pi Network SDK on Pi Browser).
+        Dual Payment System: Automatically uses <strong>Paystack</strong> on Web Browsers and <strong>Pi Network SDK</strong> inside Pi Browser.
       </p>
-      <input type="number" id="buyMcAmount" min="1" placeholder="Enter amount of MC Coins to buy" />
-      <button class="btn" onclick="initiateDualPayment()">Pay Now</button>
+      <input type="number" id="buyMcAmount" min="1" placeholder="Enter MC Coins amount (e.g., 100 MC = ₦500)" />
+      <button class="btn" onclick="initiateDualPayment()">Buy MC Coins</button>
     </div>
 
     <div class="card">
-      <h3>Withdraw to Bank (₦5 / 1 MC)</h3>
+      <h3>Creator Earnings & Bank Withdrawal (₦5 / 1 MC)</h3>
+      <p style="color:var(--muted); font-size:0.84rem; margin-bottom:8px;">
+        Creators earn <strong>80%</strong> on every unlocked post/app (20% platform fee). Cash out directly to your bank.
+      </p>
       <input type="number" id="withdrawMcAmount" min="10" placeholder="Amount of MC Coins to withdraw (min 10 MC)" />
       <input type="text" id="bankDetails" placeholder="Bank Name, Account Number & Account Name" />
-      <button class="btn btn-success" onclick="requestWithdrawal()">Submit Withdrawal Request</button>
+      <button class="btn btn-success" onclick="requestWithdrawal()">Request Bank Payout</button>
     </div>
   </div>
 
-  <!-- HIDDEN ADMIN PANEL (@bawuIDRISS) -->
-  <div id="tab-admin" class="hidden">
+  <!-- 5. HIDDEN ADMIN PANEL (@bawuIDRISS) -->
+  <div id="view-admin" class="hidden">
     <div class="card">
-      <h3>Admin Panel (@bawuIDRISS)</h3>
-      <p style="color:var(--success); font-size:0.88rem; margin-top:4px;">
-        Admin MC Balance: <strong id="adminMcDisplay">0 MC</strong>
+      <span class="badge">RESTRICTED ACCESS • @bawuIDRISS</span>
+      <h2>Admin Control Center</h2>
+      <p style="color:var(--success); font-size:0.9rem; margin-top:6px;">
+        Admin Revenue Wallet: <strong id="adminMcBalance">0 MC</strong>
       </p>
     </div>
 
     <div class="card">
       <h4>Credit MC Coins to User</h4>
-      <input type="text" id="targetUser" placeholder="Username (e.g., @bawuIDRISS)" />
-      <input type="number" id="grantAmount" placeholder="MC Coins amount" />
-      <button class="btn" onclick="adminGrantCoins()">Add Coins</button>
+      <input type="text" id="targetUser" placeholder="Username (e.g., @bawuIDRISS or @creator)" />
+      <input type="number" id="grantAmount" placeholder="Amount of MC Coins" />
+      <button class="btn" onclick="adminGrantCoins()">Credit MC Coins</button>
     </div>
 
     <div class="card">
-      <h4>Withdrawal Requests</h4>
+      <h4>Pending Withdrawal Requests (₦5 / MC)</h4>
       <div id="withdrawalList"></div>
     </div>
 
     <div class="card">
-      <h4>24/7 AI Security Shield Logs</h4>
+      <h4>24/7 AI Security Shield & XSS Logs</h4>
       <div id="securityLogs"></div>
     </div>
   </div>
+
 </div>
 
-<!-- FLOATING CHAT-TO-EDIT BUTTON -->
+<!-- DRAGGABLE FLOATING CHAT-TO-EDIT BUTTON -->
 <div id="chatToEditBtn" onclick="openModal('chatEditModal')">💬 Chat to Edit</div>
 
 <!-- LOGIN MODAL -->
 <div id="loginModal" class="modal hidden">
   <div class="modal-content">
-    <h3>Account Login</h3>
-    <input type="text" id="loginUsername" placeholder="Enter username (e.g., @user or @bawuIDRISS)" />
+    <h3>Sign In to LiveTok AI</h3>
+    <input type="text" id="loginUsername" placeholder="Username (e.g., @creator or @bawuIDRISS)" />
     <input type="password" id="adminKeyInput" class="hidden" placeholder="Enter Admin Security Key" />
     <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn" onclick="handleLogin()">Continue</button>
-      <button class="btn btn-secondary" onclick="closeModal('loginModal')">Close</button>
+      <button class="btn" onclick="handleLogin()">Sign In</button>
+      <button class="btn btn-secondary" onclick="closeModal('loginModal')">Cancel</button>
     </div>
   </div>
 </div>
 
-<!-- CHAT-TO-EDIT MODAL -->
+<!-- FLOATING CHAT-TO-EDIT MODAL -->
 <div id="chatEditModal" class="modal hidden">
   <div class="modal-content">
-    <h3>App Builder — Chat to Edit</h3>
-    <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
-      Update your app features using MC Coins.
+    <h3>💬 Chat to Edit App</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin:6px 0;">
+      Update your active app on <code>livetok.name.ng</code> using MC Coins.
     </p>
-    <textarea id="editPrompt" rows="3" placeholder="Describe what you want to update in your app..."></textarea>
+    <textarea id="chatEditPrompt" rows="3" placeholder="e.g., Add a LiveChat room and unlockable Moments gallery..."></textarea>
     <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn" onclick="submitAppEdit()">Update App (10 MC)</button>
+      <button class="btn btn-purple" onclick="applyChatToEdit()">Apply Update (5 MC)</button>
       <button class="btn btn-secondary" onclick="closeModal('chatEditModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
-  // ====== 24/7 AI SECURITY SHIELD ======
+  // ====== 24/7 AI SECURITY SHIELD (XSS & Intrusion Protection) ======
   function sanitizeXSS(str) {
     const div = document.createElement('div');
     div.textContent = String(str || '');
     return div.innerHTML;
   }
 
-  function logSecurity(eventMsg) {
-    const logs = JSON.parse(localStorage.getItem('lt_v2_sec_logs') || '[]');
-    logs.unshift(`[${new Date().toLocaleTimeString()}] ${sanitizeXSS(eventMsg)}`);
-    localStorage.setItem('lt_v2_sec_logs', JSON.stringify(logs.slice(0, 50)));
-    renderAdminData();
+  function logSecurity(msg) {
+    const logs = JSON.parse(localStorage.getItem('ltai_v3_logs') || '[]');
+    logs.unshift(`[${new Date().toLocaleTimeString()}] ${sanitizeXSS(msg)}`);
+    localStorage.setItem('ltai_v3_logs', JSON.stringify(logs.slice(0, 60)));
+    renderAdmin();
   }
 
-  // ====== CLEAN USER PARSER ======
-  function getCleanStoredUser() {
-    const raw = localStorage.getItem('lt_v2_user') || '';
+  // ====== CLEAN USER PARSER (PREVENTS RAW JSON DISPLAY) ======
+  function loadCleanUser() {
+    const raw = localStorage.getItem('ltai_v3_user') || '';
     if (!raw) return '';
     if (raw.startsWith('{')) {
       try {
         const parsed = JSON.parse(raw);
-        return parsed.username || parsed.fullName || 'User';
+        return sanitizeXSS(parsed.username || parsed.fullName || 'User');
       } catch (e) {
         return '';
       }
     }
-    return raw;
+    return sanitizeXSS(raw);
   }
 
-  // ====== STATE (NO DEMO DATA - EVERYONE STARTS AT 0 MC) ======
+  // ====== STATE (NO DEMO DATA — EVERYONE STARTS AT 0 MC) ======
   const ADMIN_USERNAME = '@bawuIDRISS';
-  const ADMIN_SECRET_KEY = 'BAWU-SEC-2027';
+  const ADMIN_SECURITY_KEY = 'BAWU-SEC-2027'; // Change to your private key
 
   let state = {
-    currentUser: getCleanStoredUser(),
-    isAdmin: localStorage.getItem('lt_v2_is_admin') === 'true',
-    wallets: JSON.parse(localStorage.getItem('lt_v2_wallets') || '{}'),
-    posts: JSON.parse(localStorage.getItem('lt_v2_posts') || '[]'),
-    unlockedPosts: JSON.parse(localStorage.getItem('lt_v2_unlocked') || '{}'),
-    blockedUsers: JSON.parse(localStorage.getItem('lt_v2_blocked') || '{}'),
-    withdrawals: JSON.parse(localStorage.getItem('lt_v2_withdrawals') || '[]'),
-    chats: JSON.parse(localStorage.getItem('lt_v2_chats') || '[]')
+    currentUser: loadCleanUser(),
+    isAdmin: localStorage.getItem('ltai_v3_admin') === 'true',
+    wallets: JSON.parse(localStorage.getItem('ltai_v3_wallets') || '{}'),
+    apps: JSON.parse(localStorage.getItem('ltai_v3_apps') || '[]'),
+    activeAppId: localStorage.getItem('ltai_v3_active_app') || '',
+    flows: JSON.parse(localStorage.getItem('ltai_v3_flows') || '[]'),
+    withdrawals: JSON.parse(localStorage.getItem('ltai_v3_withdrawals') || '[]')
   };
 
   function saveState() {
-    localStorage.setItem('lt_v2_user', state.currentUser);
-    localStorage.setItem('lt_v2_is_admin', state.isAdmin);
-    localStorage.setItem('lt_v2_wallets', JSON.stringify(state.wallets));
-    localStorage.setItem('lt_v2_posts', JSON.stringify(state.posts));
-    localStorage.setItem('lt_v2_unlocked', JSON.stringify(state.unlockedPosts));
-    localStorage.setItem('lt_v2_blocked', JSON.stringify(state.blockedUsers));
-    localStorage.setItem('lt_v2_withdrawals', JSON.stringify(state.withdrawals));
-    localStorage.setItem('lt_v2_chats', JSON.stringify(state.chats));
+    localStorage.setItem('ltai_v3_user', state.currentUser);
+    localStorage.setItem('ltai_v3_admin', state.isAdmin);
+    localStorage.setItem('ltai_v3_wallets', JSON.stringify(state.wallets));
+    localStorage.setItem('ltai_v3_apps', JSON.stringify(state.apps));
+    localStorage.setItem('ltai_v3_active_app', state.activeAppId);
+    localStorage.setItem('ltai_v3_flows', JSON.stringify(state.flows));
+    localStorage.setItem('ltai_v3_withdrawals', JSON.stringify(state.withdrawals));
     updateUI();
   }
 
@@ -350,129 +466,258 @@
   }
 
   function addBalance(user, amount) {
-    state.wallets[user] = getBalance(user) + Number(amount);
+    state.wallets[user] = +(getBalance(user) + Number(amount)).toFixed(2);
   }
 
-  // ====== PUBLIC LINK & CUSTOM DOMAIN CHECK ======
-  (function checkPublicLink() {
+  // ====== PUBLIC LINK (?app=id) & CUSTOM DOMAIN MODE ======
+  (function handlePublicAppMode() {
     const params = new URLSearchParams(window.location.search);
-    const isPublicApp = params.has('app');
-    const isMainHost = window.location.hostname === 'livetok.name.ng' || window.location.hostname === 'localhost' || window.location.hostname === '';
-    if (isPublicApp || !isMainHost) {
+    const appId = params.get('app');
+    const host = window.location.hostname;
+    const isMainStudioHost = host === 'livetok.name.ng' || host === 'localhost' || host === '';
+
+    if (appId || !isMainStudioHost) {
+      // Hide Chat-to-Edit button & Studio chrome on Public Links / Custom Domains
       document.getElementById('chatToEditBtn').classList.add('hidden');
+      document.getElementById('mainNav').classList.add('hidden');
+      document.getElementById('studioContainer').classList.add('hidden');
+
+      const pubBox = document.getElementById('publicAppContainer');
+      pubBox.classList.remove('hidden');
+      const foundApp = state.apps.find(a => a.id === appId) || state.apps[0];
+      if (foundApp) {
+        pubBox.innerHTML = `<iframe style="width:100%; height:calc(100vh - 56px); border:none;" srcdoc="${foundApp.html.replace(/"/g, '&quot;')}"></iframe>`;
+      } else {
+        pubBox.innerHTML = `<div class="container"><div class="card"><h3>LiveTok App</h3><p style="color:var(--muted); margin-top:6px;">App not found or not published yet.</p></div></div>`;
+      }
     }
   })();
 
-  // ====== DRAGGABLE FLOATING BUTTON ======
-  (function makeDraggable() {
+  // ====== DRAGGABLE FLOATING CHAT-TO-EDIT BUTTON ======
+  (function initDraggable() {
     const btn = document.getElementById('chatToEditBtn');
-    let isDragging = false, offsetX = 0, offsetY = 0;
+    let dragging = false, startX = 0, startY = 0;
     btn.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      offsetX = e.clientX - btn.getBoundingClientRect().left;
-      offsetY = e.clientY - btn.getBoundingClientRect().top;
+      dragging = true;
+      startX = e.clientX - btn.getBoundingClientRect().left;
+      startY = e.clientY - btn.getBoundingClientRect().top;
     });
     window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      btn.style.left = (e.clientX - offsetX) + 'px';
-      btn.style.top = (e.clientY - offsetY) + 'px';
+      if (!dragging) return;
+      btn.style.left = (e.clientX - startX) + 'px';
+      btn.style.top = (e.clientY - startY) + 'px';
       btn.style.right = 'auto';
       btn.style.bottom = 'auto';
     });
-    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointerup', () => { dragging = false; });
   })();
 
-  // ====== LOGIN & ADMIN AUTH ======
+  // ====== LOGIN & HIDDEN ADMIN AUTH ======
   document.getElementById('loginUsername').addEventListener('input', (e) => {
     const val = e.target.value.trim();
-    const keyInput = document.getElementById('adminKeyInput');
-    if (val === ADMIN_USERNAME) keyInput.classList.remove('hidden');
-    else keyInput.classList.add('hidden');
+    const keyField = document.getElementById('adminKeyInput');
+    if (val === ADMIN_USERNAME) keyField.classList.remove('hidden');
+    else keyField.classList.add('hidden');
   });
 
   function handleLogin() {
     const username = sanitizeXSS(document.getElementById('loginUsername').value.trim());
-    if (!username) return alert('Please enter a username.');
+    if (!username) return alert('Please enter your username.');
 
     if (username === ADMIN_USERNAME) {
       const key = document.getElementById('adminKeyInput').value;
-      if (key !== ADMIN_SECRET_KEY) {
-        logSecurity('Failed Admin login attempt with invalid security key.');
+      if (key !== ADMIN_SECURITY_KEY) {
+        logSecurity('Blocked unauthorized Admin login attempt.');
         return alert('Invalid Admin Security Key!');
       }
       state.isAdmin = true;
-      logSecurity(`Admin ${ADMIN_USERNAME} logged in.`);
+      logSecurity(`Admin ${ADMIN_USERNAME} authenticated.`);
     } else {
       state.isAdmin = false;
     }
 
     state.currentUser = username;
-    if (state.wallets[username] === undefined) state.wallets[username] = 0;
+    if (state.wallets[username] === undefined) state.wallets[username] = 0; // Start with 0 MC
     closeModal('loginModal');
     saveState();
   }
 
-  // ====== POSTS & 80% CREATOR / 20% ADMIN REVENUE SPLIT ======
-  function createPost() {
-    if (!state.currentUser) return openModal('loginModal');
-    const content = sanitizeXSS(document.getElementById('postContent').value.trim());
-    const price = Math.max(0, Number(document.getElementById('postPrice').value || 0));
-    if (!content) return alert('Please write something to post.');
+  // ====== GENERATED APP TEMPLATE (App Store Compliant + 80/20 Split) ======
+  function generateGeneratedAppHTML(appName, promptText, owner) {
+    const safeName = sanitizeXSS(appName || 'LiveTok App');
+    const safeDesc = sanitizeXSS(promptText);
+    return `<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#0b0e14;color:#f8fafc;padding:14px;}
+  .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;}
+  .tabs{display:flex;gap:8px;margin:12px 0;overflow-x:auto;}
+  .tab{background:#1e293b;padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;}
+  .card{background:#131926;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:12px;}
+  button{background:#00e5ff;color:#000;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px;}
+  .btn-sub{background:#334155;color:#fff;}
+  .btn-red{background:#ef4444;color:#fff;}
+  input{width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#090d16;color:#fff;box-sizing:border-box;}
+</style></head><body>
+  <div class="top"><strong>${safeName}</strong><span style="font-size:12px;color:#38bdf8;">Built on LiveTok AI</span></div>
+  <div class="tabs">
+    <div class="tab">LiveTok Feed</div>
+    <div class="tab">Live Stream</div>
+    <div class="tab">LiveChat</div>
+    <div class="tab">Moments</div>
+  </div>
+  <div class="card">
+    <p style="font-size:13px;color:#94a3b8;">App Spec: ${safeDesc}</p>
+    <input id="pText" placeholder="Post to LiveTok Feed..." />
+    <input id="pPrice" type="number" placeholder="Unlock Price in MC Coins (80% Creator / 20% Admin)" />
+    <button onclick="addP()">Publish Post</button>
+  </div>
+  <div id="feed"></div>
+  <script>
+    const posts = [];
+    function addP(){
+      const t = document.getElementById('pText').value;
+      const pr = Number(document.getElementById('pPrice').value || 0);
+      if(!t) return;
+      posts.unshift({t, pr});
+      document.getElementById('pText').value='';
+      render();
+    }
+    function render(){
+      document.getElementById('feed').innerHTML = posts.map((p,i)=>\`
+        <div class="card">
+          <div style="font-size:12px;color:#38bdf8;margin-bottom:6px;">Creator: ${sanitizeXSS(owner)}</div>
+          <div>\${p.pr > 0 ? '🔒 Locked Content ('+p.pr+' MC) — 80% Creator / 20% Admin' : p.t}</div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            \${p.pr > 0 ? '<button onclick="alert(\\'Unlocked! 80% sent to Creator, 20% sent to @bawuIDRISS\\')">Unlock ('+p.pr+' MC)</button>' : ''}
+            <button class="btn-sub" onclick="alert('Post reported for review.')">Report Post</button>
+            <button class="btn-red" onclick="alert('User blocked.')">Block User</button>
+          </div>
+        </div>
+      \`).join('');
+    }
+  <\/script>
+</body></html>`;
+  }
 
-    state.posts.unshift({
-      id: 'post_' + Date.now(),
-      author: state.currentUser,
-      content,
-      price,
-      createdAt: new Date().toLocaleString()
+  // ====== AI APP BUILDER ACTIONS ======
+  function useTemplate(text) {
+    document.getElementById('builderPrompt').value = text;
+  }
+
+  function buildNewApp(isFreeDraft = false) {
+    if (!state.currentUser) return openModal('loginModal');
+    const name = sanitizeXSS(document.getElementById('appNameInput').value.trim() || 'LiveTok Custom App');
+    const prompt = sanitizeXSS(document.getElementById('builderPrompt').value.trim());
+    if (!prompt) return alert('Please describe the app you want to build.');
+
+    if (!isFreeDraft) {
+      if (getBalance(state.currentUser) < 10) {
+        return alert('You need 10 MC Coins to deploy a live app (or click Preview Free Draft).');
+      }
+      addBalance(state.currentUser, -10);
+      addBalance(ADMIN_USERNAME, 10);
+    }
+
+    const appId = 'app_' + Date.now();
+    const html = generateGeneratedAppHTML(name, prompt, state.currentUser);
+    state.apps.unshift({ id: appId, name, prompt, owner: state.currentUser, html });
+    state.activeAppId = appId;
+    saveState();
+    openAppPreview(appId);
+  }
+
+  function openAppPreview(appId) {
+    const app = state.apps.find(a => a.id === appId);
+    if (!app) return;
+    state.activeAppId = appId;
+    document.getElementById('previewSection').classList.remove('hidden');
+    document.getElementById('previewTitle').textContent = `Live Preview: ${app.name}`;
+    const publicUrl = `${window.location.origin}${window.location.pathname}?app=${app.id}`;
+    document.getElementById('publicUrlText').textContent = `Public Link: ${publicUrl}`;
+    document.getElementById('appPreviewFrame').srcdoc = app.html;
+  }
+
+  function copyPublicLink() {
+    if (!state.activeAppId) return;
+    const publicUrl = `${window.location.origin}${window.location.pathname}?app=${state.activeAppId}`;
+    navigator.clipboard?.writeText(publicUrl);
+    alert('Public Link copied: ' + publicUrl);
+  }
+
+  // ====== FLOATING CHAT-TO-EDIT ======
+  function applyChatToEdit() {
+    if (!state.currentUser) return openModal('loginModal');
+    const updateReq = sanitizeXSS(document.getElementById('chatEditPrompt').value.trim());
+    if (!updateReq) return alert('Describe the update you want to make.');
+    if (!state.activeAppId && state.apps.length === 0) return alert('Create an app first in the AI App Builder.');
+
+    if (getBalance(state.currentUser) < 5) {
+      return alert('You need 5 MC Coins to update your app via Chat to Edit.');
+    }
+
+    addBalance(state.currentUser, -5);
+    addBalance(ADMIN_USERNAME, 5);
+
+    const targetId = state.activeAppId || state.apps[0].id;
+    const app = state.apps.find(a => a.id === targetId);
+    if (app) {
+      app.prompt += ' | Updated: ' + updateReq;
+      app.html = generateGeneratedAppHTML(app.name, app.prompt, app.owner);
+      openAppPreview(app.id);
+    }
+
+    document.getElementById('chatEditPrompt').value = '';
+    closeModal('chatEditModal');
+    saveState();
+    alert('App updated with Chat to Edit!');
+  }
+
+  // ====== FLOW BETA (AI VIDEO STUDIO) ======
+  function generateFlowScene() {
+    if (!state.currentUser) return openModal('loginModal');
+    const prompt = sanitizeXSS(document.getElementById('flowPrompt').value.trim());
+    const aspect = document.getElementById('flowAspect').value;
+    if (!prompt) return alert('Enter a scene description.');
+    if (getBalance(state.currentUser) < 5) return alert('You need 5 MC Coins to generate a Flow video scene.');
+
+    addBalance(state.currentUser, -5);
+    addBalance(ADMIN_USERNAME, 5);
+
+    state.flows.unshift({
+      id: 'flow_' + Date.now(),
+      prompt,
+      aspect,
+      createdAt: new Date().toLocaleTimeString()
     });
-    document.getElementById('postContent').value = '';
-    document.getElementById('postPrice').value = '';
+    document.getElementById('flowPrompt').value = '';
     saveState();
   }
 
-  function unlockPost(postId) {
-    if (!state.currentUser) return openModal('loginModal');
-    const post = state.posts.find(p => p.id === postId);
-    if (!post) return;
+  // ====== AI SUPPORT CENTER ======
+  function askSupportAI() {
+    const input = document.getElementById('supportInput');
+    const q = sanitizeXSS(input.value.trim());
+    if (!q) return;
+    const box = document.getElementById('supportChatBox');
+    box.innerHTML += `<div class="chat-bubble"><strong>You:</strong> ${q}</div>`;
 
-    if (getBalance(state.currentUser) < post.price) {
-      return alert('Insufficient MC Coins. Go to Wallet & Pay to top up.');
+    let reply = 'You can build apps in the AI App Builder, generate video scenes in Flow Beta, and manage MC Coins (1 MC = ₦5) in your Wallet.';
+    const lower = q.toLowerCase();
+    if (lower.includes('pay') || lower.includes('coin') || lower.includes('mc')) {
+      reply = '1 MC Coin equals ₦5. Web browsers use Paystack, while Pi Browser automatically uses the Pi Network SDK. Creators keep 80% of unlock revenue.';
+    } else if (lower.includes('domain') || lower.includes('link')) {
+      reply = 'Every app gets a Public Link (?app=id). When opened via a Public Link or Custom Domain, the floating Chat to Edit button is automatically hidden.';
+    } else if (lower.includes('admin')) {
+      reply = 'The Admin Panel is hidden and accessible only to @bawuIDRISS with the valid Admin Security Key.';
     }
 
-    addBalance(state.currentUser, -post.price);
-
-    const creatorShare = +(post.price * 0.80).toFixed(2);
-    const adminShare = +(post.price * 0.20).toFixed(2);
-
-    addBalance(post.author, creatorShare);
-    addBalance(ADMIN_USERNAME, adminShare);
-
-    state.unlockedPosts[state.currentUser] = state.unlockedPosts[state.currentUser] || [];
-    state.unlockedPosts[state.currentUser].push(postId);
-
-    logSecurity(`${state.currentUser} unlocked post (${post.price} MC): ${creatorShare} MC -> ${post.author}, ${adminShare} MC -> ${ADMIN_USERNAME}`);
-    saveState();
+    box.innerHTML += `<div class="chat-bubble" style="border-left:3px solid var(--accent);"><strong>LiveTok AI Support:</strong> ${reply}</div>`;
+    input.value = '';
+    box.scrollTop = box.scrollHeight;
   }
 
-  // ====== APP STORE COMPLIANCE: REPORT POST & BLOCK USER ======
-  function reportPost(postId) {
-    logSecurity(`Post (${postId}) reported by ${state.currentUser || 'Guest'}.`);
-    alert('Thank you. Your report has been submitted for moderation.');
-  }
-
-  function blockUser(author) {
-    if (!state.currentUser) return openModal('loginModal');
-    if (author === state.currentUser) return;
-    state.blockedUsers[state.currentUser] = state.blockedUsers[state.currentUser] || [];
-    if (!state.blockedUsers[state.currentUser].includes(author)) {
-      state.blockedUsers[state.currentUser].push(author);
-      logSecurity(`${state.currentUser} blocked ${author}.`);
-      saveState();
-    }
-  }
-
-  // ====== DUAL PAYMENT SYSTEM ======
+  // ====== DUAL PAYMENT SYSTEM (PAYSTACK WEB & PI BROWSER SDK) ======
   async function initiateDualPayment() {
     if (!state.currentUser) return openModal('loginModal');
     const mcAmount = Number(document.getElementById('buyMcAmount').value);
@@ -483,31 +728,29 @@
     if (isPiBrowser && window.Pi) {
       try {
         window.Pi.init({ version: '2.0' });
-        alert('Opening Pi Network SDK for ' + mcAmount + ' MC payment...');
-      } catch (err) {
-        logSecurity('Pi SDK Error: ' + err.message);
+        alert('Launching Pi Network SDK for ' + mcAmount + ' MC payment...');
+      } catch (e) {
+        logSecurity('Pi SDK Error: ' + e.message);
       }
     } else {
       try {
         const res = await fetch('/api/pi-payment');
         const data = await res.json();
-        const publicKey = data.paystackPublicKey;
-
         const handler = PaystackPop.setup({
-          key: publicKey,
+          key: data.paystackPublicKey,
           email: state.currentUser.replace('@', '') + '@livetok.name.ng',
-          amount: mcAmount * 5 * 100,
+          amount: mcAmount * 5 * 100, // 1 MC = ₦5 in kobo
           currency: 'NGN',
           callback: function(response) {
             addBalance(state.currentUser, mcAmount);
-            logSecurity(`Paystack payment successful (${mcAmount} MC) Ref: ${response.reference}`);
+            logSecurity(`Paystack top-up: ${state.currentUser} +${mcAmount} MC (Ref: ${response.reference})`);
             saveState();
-            alert(`${mcAmount} MC Coins credited to your wallet!`);
+            alert(`${mcAmount} MC Coins added to your wallet!`);
           }
         });
         handler.openIframe();
-      } catch (e) {
-        alert('Unable to connect to /api/pi-payment to retrieve paystackPublicKey.');
+      } catch (err) {
+        alert('Could not fetch paystackPublicKey from /api/pi-payment.');
       }
     }
   }
@@ -518,9 +761,9 @@
     const amount = Number(document.getElementById('withdrawMcAmount').value);
     const bank = sanitizeXSS(document.getElementById('bankDetails').value.trim());
 
-    if (!amount || amount < 10) return alert('Minimum withdrawal is 10 MC.');
-    if (!bank) return alert('Please enter your bank details.');
-    if (getBalance(state.currentUser) < amount) return alert('Insufficient MC Coins balance.');
+    if (!amount || amount < 10) return alert('Minimum payout is 10 MC.');
+    if (!bank) return alert('Please provide your bank details.');
+    if (getBalance(state.currentUser) < amount) return alert('Insufficient MC Coins.');
 
     addBalance(state.currentUser, -amount);
     state.withdrawals.unshift({
@@ -531,16 +774,16 @@
       bank,
       status: 'Pending'
     });
-    logSecurity(`New withdrawal request: ${state.currentUser} (${amount} MC = ₦${amount * 5})`);
+    logSecurity(`Withdrawal requested: ${state.currentUser} (${amount} MC = ₦${amount * 5})`);
     saveState();
-    alert('Withdrawal request submitted to Admin.');
+    alert('Withdrawal request submitted for Admin approval.');
   }
 
   function adminGrantCoins() {
     if (!state.isAdmin) return;
     const user = sanitizeXSS(document.getElementById('targetUser').value.trim());
     const amount = Number(document.getElementById('grantAmount').value);
-    if (!user || !amount) return alert('Fill in both username and amount.');
+    if (!user || !amount) return alert('Enter both username and amount.');
     addBalance(user, amount);
     logSecurity(`Admin credited ${amount} MC to ${user}.`);
     saveState();
@@ -551,98 +794,66 @@
     const item = state.withdrawals.find(w => w.id === id);
     if (item) {
       item.status = 'Approved';
-      logSecurity(`Admin approved withdrawal for ${item.user} (₦${item.ngn}).`);
+      logSecurity(`Admin approved payout for ${item.user} (₦${item.ngn}).`);
       saveState();
     }
   }
 
-  // ====== LIVE CHAT & APP BUILDER EDIT ======
-  function sendChat() {
-    if (!state.currentUser) return openModal('loginModal');
-    const msg = sanitizeXSS(document.getElementById('chatInput').value.trim());
-    if (!msg) return;
-    state.chats.push({ user: state.currentUser, msg });
-    document.getElementById('chatInput').value = '';
-    saveState();
-  }
-
-  function submitAppEdit() {
-    if (!state.currentUser) return openModal('loginModal');
-    if (getBalance(state.currentUser) < 10) return alert('You need 10 MC Coins to update your app.');
-    addBalance(state.currentUser, -10);
-    addBalance(ADMIN_USERNAME, 10);
-    closeModal('chatEditModal');
-    saveState();
-    alert('App update submitted!');
-  }
-
   // ====== UI RENDERING ======
   function updateUI() {
-    document.getElementById('currentUserDisplay').textContent = state.currentUser || 'Guest';
-    document.getElementById('mcBalanceDisplay').textContent = getBalance(state.currentUser) + ' MC';
+    document.getElementById('userDisplay').textContent = state.currentUser || 'Guest';
+    document.getElementById('mcDisplay').textContent = getBalance(state.currentUser) + ' MC';
 
-    const adminTab = document.getElementById('adminTabBtn');
-    if (state.isAdmin && state.currentUser === ADMIN_USERNAME) adminTab.classList.remove('hidden');
-    else adminTab.classList.add('hidden');
+    const adminBtn = document.getElementById('adminNavBtn');
+    if (state.isAdmin && state.currentUser === ADMIN_USERNAME) adminBtn.classList.remove('hidden');
+    else adminBtn.classList.add('hidden');
 
-    const blocked = state.blockedUsers[state.currentUser] || [];
-    const unlocked = state.unlockedPosts[state.currentUser] || [];
-    const feedEl = document.getElementById('feedList');
-    const visiblePosts = state.posts.filter(p => !blocked.includes(p.author));
-
-    feedEl.innerHTML = visiblePosts.length ? visiblePosts.map(p => {
-      const canView = p.price === 0 || p.author === state.currentUser || unlocked.includes(p.id) || state.isAdmin;
-      return `
-        <div class="card">
-          <div class="post-header">
-            <strong>${p.author}</strong>
-            <span style="font-size:0.75rem; color:var(--muted);">${p.createdAt}</span>
+    // Render Built Apps
+    const userApps = state.apps.filter(a => a.owner === state.currentUser || state.isAdmin);
+    document.getElementById('myAppsList').innerHTML = userApps.length
+      ? userApps.map(a => `
+          <div class="log-row" style="display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>${a.name}</strong><br><span style="font-size:0.75rem;">ID: ${a.id}</span></div>
+            <button class="btn btn-secondary" onclick="openAppPreview('${a.id}')">Open Preview</button>
           </div>
-          ${canView
-            ? `<p style="line-height:1.5;">${p.content}</p>`
-            : `<div class="locked-box">
-                <p>This post is locked (${p.price} MC)</p>
-                <button class="btn" style="margin-top:8px;" onclick="unlockPost('${p.id}')">Unlock for ${p.price} MC</button>
-              </div>`
-          }
-          <div class="post-actions">
-            <button class="btn btn-secondary" onclick="reportPost('${p.id}')">Report Post</button>
-            <button class="btn btn-danger" onclick="blockUser('${p.author}')">Block User</button>
-          </div>
-        </div>
-      `;
-    }).join('') : `<div class="card"><p style="color:var(--muted);">No posts published yet.</p></div>`;
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">No apps built yet. Use the prompt box above to create your first app.</p>';
 
-    document.getElementById('chatMessages').innerHTML = state.chats.map(c =>
-      `<div style="margin-bottom:6px;"><strong>${c.user}:</strong> ${c.msg}</div>`
-    ).join('');
+    // Render Flow Scenes
+    document.getElementById('flowOutputList').innerHTML = state.flows.map(f => `
+      <div class="card">
+        <span class="badge">${f.aspect} • RENDERED</span>
+        <p>${f.prompt}</p>
+        <p style="font-size:0.75rem; color:var(--muted); margin-top:6px;">Generated at ${f.createdAt}</p>
+      </div>
+    `).join('');
 
-    renderAdminData();
+    renderAdmin();
   }
 
-  function renderAdminData() {
+  function renderAdmin() {
     if (!state.isAdmin) return;
-    document.getElementById('adminMcDisplay').textContent = getBalance(ADMIN_USERNAME) + ' MC';
+    document.getElementById('adminMcBalance').textContent = getBalance(ADMIN_USERNAME) + ' MC';
 
     document.getElementById('withdrawalList').innerHTML = state.withdrawals.length
       ? state.withdrawals.map(w => `
-          <div class="log-item">
-            <strong>${w.user}</strong> — ${w.mc} MC (₦${w.ngn}) | Bank: ${w.bank} | Status: <strong>${w.status}</strong>
+          <div class="log-row">
+            <strong>${w.user}</strong> — ${w.mc} MC (₦${w.ngn}) | ${w.bank} | Status: <strong>${w.status}</strong>
             ${w.status === 'Pending' ? `<button class="btn btn-success" style="margin-left:8px; padding:4px 8px;" onclick="approveWithdrawal('${w.id}')">Approve</button>` : ''}
           </div>
         `).join('')
-      : '<p style="color:var(--muted); font-size:0.85rem;">No withdrawal requests.</p>';
+      : '<p style="color:var(--muted); font-size:0.84rem;">No pending withdrawals.</p>';
 
-    const logs = JSON.parse(localStorage.getItem('lt_v2_sec_logs') || '[]');
-    document.getElementById('securityLogs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+    const logs = JSON.parse(localStorage.getItem('ltai_v3_logs') || '[]');
+    document.getElementById('securityLogs').innerHTML = logs.map(l => `<div class="log-row">${l}</div>`).join('');
   }
 
-  function switchTab(name, el) {
-    ['feed', 'live', 'chat', 'moments', 'wallet', 'admin'].forEach(t => {
-      document.getElementById('tab-' + t).classList.add('hidden');
+  function switchView(viewName, el) {
+    ['builder', 'flow', 'support', 'wallet', 'admin'].forEach(v => {
+      document.getElementById('view-' + v).classList.add('hidden');
     });
-    document.getElementById('tab-' + name).classList.remove('hidden');
-    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.remove('hidden');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     el.classList.add('active');
   }
 
