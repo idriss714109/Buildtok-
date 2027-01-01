@@ -1,72 +1,91 @@
 import crypto from 'crypto';
+import { createClient } from '@supabase/supabase-js';
+
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
+
+function hashQuantum(text) {
+  const sha256_1 = crypto.createHash('sha256').update(text).digest('hex');
+  const sha256_2 = crypto.createHash('sha256').update(sha256_1).digest('hex');
+  return crypto.createHash('sha512').update(sha256_2).digest('hex');
+}
+
+function makeToken(payload) {
+  const secret = process.env.JWT_SECRET || 'quantum-buildtok-secret-2027';
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const body = Buffer.from(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + 86400 * 30 })).toString('base64url');
+  const sig = crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
+  return `${header}.${body}.${sig}`;
+}
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const body = req.body || {};
+  const rawUser = String(body.username || body.surname || '').trim().replace(/^@+/, '').toLowerCase();
+  const fullName = String(body.full_name || body.fullName || '@' + rawUser).trim();
+  const seedPhrase = String(body.seed_phrase || body.seedPhrase || body.phrase || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const passkey = String(body.passkey || '').trim();
+
+  if (!rawUser || rawUser.length < 3) {
+    return res.status(400).json({ error: 'Unique @username (3+ chars) is required.' });
+  }
+  if (seedPhrase.split(' ').length !== 12) {
+    return res.status(400).json({ error: 'Valid 12-word seed phrase is required.' });
   }
 
+  const phraseHash = hashQuantum(`${rawUser}:${seedPhrase}:${passkey}`);
+  const syntheticEmail = `${rawUser}@livetok.name.ng`;
+  const isOwner = rawUser === 'idriss';
+
   try {
-    const { email, phrase, newPassword } = req.body;
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const { data: existing, error: fetchErr } = await supabase
+      .from('profiles')
+      .select('*')
+      .or(`username.ilike.${rawUser},surname.ilike.${rawUser}`)
+      .maybeSingle();
 
-    if (!email || !phrase || !newPassword || newPassword.length < 6) {
-      return res.status(400).json({ error: 'Valid email, 12-word phrase, and 6+ char password required' });
-    }
+    if (fetchErr) return res.status(500).json({ error: fetchErr.message });
 
-    const cleanPhrase = phrase.trim().toLowerCase().replace(/\s+/g, ' ');
-    if (cleanPhrase.split(' ').length !== 12) {
-      return res.status(400).json({ error: 'Recovery phrase must be exactly 12 words' });
-    }
-
-    const phraseHash = crypto
-      .createHash('sha512')
-      .update(`${email.toLowerCase()}:${cleanPhrase}`)
-      .digest('hex');
-
-    const profRes = await fetch(
-      `${supabaseUrl}/rest/v1/profiles?email=eq.${encodeURIComponent(email.toLowerCase())}&select=id,phrase_hash`,
-      {
-        headers: {
-          'apikey': supabaseKey,
-          'Authorization': `Bearer ${supabaseKey}`
-        }
+    if (existing) {
+      if (existing.phrase_hash && existing.phrase_hash !== phraseHash) {
+        return res.status(403).json({ error: 'This @username is already claimed by another wallet, or your 12-word phrase/passkey is incorrect.' });
       }
-    );
-    const profiles = await profRes.json();
+      const updatedCredits = isOwner ? 999999 : (existing.credits ?? 55);
+      await supabase
+        .from('profiles')
+        .update({ username: rawUser, credits: updatedCredits, phrase_hash: phraseHash })
+        .eq('id', existing.id);
 
-    if (!profiles || !profiles.length || !profiles[0].phrase_hash) {
-      return res.status(403).json({ error: 'Invalid 12-Word Recovery Phrase! Access Denied.' });
+      const token = makeToken({ id: existing.id, username: rawUser, isOwner });
+      return res.status(200).json({
+        token,
+        profile: { ...existing, username: rawUser, credits: updatedCredits }
+      });
     }
 
-    const storedBuf = Buffer.from(profiles[0].phrase_hash, 'hex');
-    const inputBuf = Buffer.from(phraseHash, 'hex');
+    const startCredits = isOwner ? 999999 : 55;
+    const { data: created, error: insErr } = await supabase
+      .from('profiles')
+      .insert([{
+        username: rawUser,
+        surname: rawUser,
+        first_name: fullName,
+        email: syntheticEmail,
+        phrase_hash: phraseHash,
+        credits: startCredits
+      }])
+      .select()
+      .single();
 
-    if (storedBuf.length !== inputBuf.length || !crypto.timingSafeEqual(storedBuf, inputBuf)) {
-      return res.status(403).json({ error: 'Invalid 12-Word Recovery Phrase! Access Denied.' });
+    if (insErr) {
+      return res.status(400).json({ error: 'Username already taken or database error: ' + insErr.message });
     }
 
-    const userId = profiles[0].id;
-
-    const updateRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
-      method: 'PUT',
-      headers: {
-        'apikey': supabaseKey,
-        'Authorization': `Bearer ${supabaseKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ password: newPassword })
-    });
-
-    if (!updateRes.ok) {
-      return res.status(500).json({ error: 'Failed to reset password' });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Account Recovered! Sign in with your new Password/PIN.'
-    });
-
+    const token = makeToken({ id: created.id, username: rawUser, isOwner });
+    return res.status(200).json({ token, profile: created });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
