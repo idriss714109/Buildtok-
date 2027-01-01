@@ -27,7 +27,6 @@
     .tpl { background: #151926; border: 1px solid #23293d; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
     .tpl h4 { font-size: 14px; margin-bottom: 3px; }
     .tpl span { font-size: 12px; color: #94a3b8; }
-    /* Studio Fullscreen Mode */
     #studioView { display: none; position: fixed; inset: 0; background: #0a0b0f; z-index: 50; flex-direction: column; }
     .studio-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #11131a; border-bottom: 1px solid #1e2230; }
     .studio-select { background: #1a1d29; color: #fff; border: 1px solid #2d3348; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
@@ -36,7 +35,6 @@
     #codeView, #dashView { display: none; padding: 16px; height: 100%; overflow: auto; }
     pre { background: #0d1017; padding: 12px; border-radius: 12px; font-size: 12px; color: #a5b4fc; white-space: pre-wrap; word-break: break-all; }
     .fab-edit { position: fixed; bottom: 18px; right: 18px; z-index: 60; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; border: none; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5); cursor: pointer; }
-    /* Drawers & Modals */
     .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 80; align-items: center; justify-content: center; padding: 16px; }
     .modal-box { background: #131622; border: 1px solid #272d42; border-radius: 18px; padding: 18px; width: 100%; max-width: 420px; }
     .drawer { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #131622; border-top: 1px solid #2a3147; border-radius: 20px 20px 0 0; padding: 16px; z-index: 75; max-height: 75vh; overflow-y: auto; }
@@ -89,7 +87,6 @@
     </div>
   </div>
 
-  <!-- Studio Workspace View -->
   <div id="studioView">
     <div class="studio-bar">
       <button class="pill" onclick="closeStudio()">← Back</button>
@@ -114,7 +111,6 @@
     <button class="fab-edit" onclick="toggleEditDrawer()">Chat to Edit</button>
   </div>
 
-  <!-- Slide-Up Chat to Edit Drawer -->
   <div id="editDrawer" class="drawer">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <strong>Chat to Edit App</strong>
@@ -125,7 +121,6 @@
     <button id="editSendBtn" class="btn" onclick="buildApp(true)">Apply Changes (-5 MC)</button>
   </div>
 
-  <!-- Publish Modal -->
   <div id="publishModal" class="modal">
     <div class="modal-box">
       <h3 style="margin-bottom:8px;">App Published Live!</h3>
@@ -139,7 +134,6 @@
     </div>
   </div>
 
-  <!-- Quantum Wallet Modal -->
   <div id="walletModal" class="modal">
     <div class="modal-box">
       <h3 style="margin-bottom:6px;">Quantum Wallet Auth</h3>
@@ -152,7 +146,6 @@
     </div>
   </div>
 
-  <!-- Pi Payment Modal -->
   <div id="piPayModal" class="modal">
     <div class="modal-box">
       <h3 style="margin-bottom:6px;">Top-Up MC with Pi (π)</h3>
@@ -163,7 +156,6 @@
     </div>
   </div>
 
-  <!-- Privacy Policy Modal (Required for Pi Mainnet) -->
   <div id="privacyModal" class="modal">
     <div class="modal-box">
       <h3 style="margin-bottom:8px;">LiveTok AI Privacy Policy</h3>
@@ -180,16 +172,19 @@
     var myApps = JSON.parse(localStorage.getItem('lt_apps') || '[]');
     var latestCode = '';
     var activeSlug = '';
+    var piInitialized = false;
 
-    // Dynamic Pi SDK Loader (prevents mobile URL truncation)
+    function ensurePiInit() {
+      if (window.Pi && !piInitialized) {
+        window.Pi.init({ version: '2.0', sandbox: true });
+        piInitialized = true;
+      }
+    }
+
     (function loadPiSdk() {
       var s = document.createElement('script');
       s.src = ['https://sdk', 'minepi', 'com/pi-sdk.js'].join('.');
-      s.onload = function () {
-        if (window.Pi) {
-          window.Pi.init({ version: '2.0', sandbox: false });
-        }
-      };
+      s.onload = ensurePiInit;
       document.head.appendChild(s);
     })();
 
@@ -198,6 +193,7 @@
         alert('Open this app inside Pi Browser to sign in with Pi Network.');
         return;
       }
+      ensurePiInit();
       window.Pi.authenticate(['username', 'payments'], function (incomplete) {
         if (incomplete && incomplete.identifier) {
           fetch('/api/pi-payment', {
@@ -228,6 +224,7 @@
         alert('Please open LiveTok AI inside Pi Browser to pay with Pi (π).');
         return;
       }
+      ensurePiInit();
       if (!currentUser) {
         openModal('walletModal');
         return;
