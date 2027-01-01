@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LiveTok AI — AI App Builder Platform</title>
-  <!-- Paystack & Pi Network SDK -->
-  <script src="https://paystack.co"></script>
-  <script src="https://minepi.com"></script>
+  <title>Buildtok AI — Quantum AI App Builder</title>
   <style>
     :root {
       --bg: #06080d;
@@ -22,10 +19,8 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
-
     header {
-      background: rgba(16, 21, 34, 0.96);
-      backdrop-filter: blur(10px);
+      background: var(--card);
       padding: 12px 16px;
       display: flex;
       justify-content: space-between;
@@ -36,15 +31,8 @@
       z-index: 60;
       gap: 8px;
     }
-    .brand {
-      font-weight: 800;
-      font-size: 1.18rem;
-      background: linear-gradient(90deg, var(--accent), var(--purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      flex-shrink: 0;
-    }
-    .user-pill {
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--accent); flex-shrink: 0; }
+    .pill {
       background: var(--card2);
       border: 1px solid var(--border);
       padding: 5px 10px;
@@ -55,16 +43,9 @@
       gap: 6px;
       max-width: 72%;
     }
-    #userDisplay {
-      max-width: 85px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      display: inline-block;
-    }
-
+    #userLabel { max-width: 95px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
     .btn {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
+      background: var(--accent);
       color: #030712;
       border: none;
       padding: 8px 14px;
@@ -74,45 +55,15 @@
       font-size: 0.82rem;
       flex-shrink: 0;
     }
-    .btn-purple { background: linear-gradient(135deg, var(--purple), #6d28d9); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
     .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
-    .btn-success { background: var(--success); color: #fff; }
-
-    .nav-bar {
-      display: flex;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      padding: 0 8px;
-    }
-    .nav-item {
-      padding: 12px 16px;
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-    }
-    .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); }
-
-    .container { max-width: 880px; margin: 18px auto; padding: 0 14px; }
+    .container { max-width: 820px; margin: 18px auto; padding: 0 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
       margin-bottom: 16px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      border-radius: 6px;
-      background: rgba(0, 229, 255, 0.14);
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 8px;
     }
     input, textarea {
       width: 100%;
@@ -124,44 +75,29 @@
       color: var(--text);
       font-size: 0.9rem;
     }
-    .template-btn {
-      width: 100%;
-      background: var(--card2);
-      border: 1px solid var(--border);
-      color: var(--text);
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      border-radius: 6px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .seed-box {
+      background: #090d16;
+      border: 1px dashed var(--accent);
       padding: 12px;
       border-radius: 10px;
-      text-align: left;
-      cursor: pointer;
-      margin-top: 8px;
-      font-size: 0.85rem;
+      font-family: monospace;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin: 8px 0;
+      word-spacing: 6px;
     }
-    .template-btn:hover { border-color: var(--accent); }
-
-    .preview-box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-top: 12px;
-      background: #000;
-    }
-    .preview-bar {
-      background: var(--card2);
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-    iframe#appPreviewFrame {
-      width: 100%;
-      height: 500px;
-      border: none;
-      background: #0b0e14;
-    }
-
-    /* Draggable Floating Chat-to-Edit Button */
-    #chatToEditBtn {
+    iframe#previewFrame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: 12px; background: #000; margin-top: 10px; }
+    #chatEditBtn {
       position: fixed;
       bottom: 22px;
       right: 18px;
@@ -170,18 +106,15 @@
       padding: 12px 18px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 0.88rem;
-      box-shadow: 0 8px 25px rgba(0, 229, 255, 0.35);
+      font-size: 0.86rem;
       cursor: grab;
       z-index: 999;
       user-select: none;
-      touch-action: none;
     }
-
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.82);
+      background: rgba(0,0,0,0.84);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -195,694 +128,264 @@
       padding: 20px;
       width: 100%;
       max-width: 450px;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
     }
     .hidden { display: none !important; }
-    .log-row { font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--border); padding: 8px 0; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
   </style>
 </head>
 <body>
 
-<header id="studioHeader">
-  <div class="brand">⚡ LiveTok AI</div>
-  <div class="user-pill">
-    <span id="userDisplay">Guest</span>
+<header>
+  <div class="brand">⚡ Buildtok AI</div>
+  <div class="pill">
+    <span id="userLabel">Guest</span>
     <span>|</span>
-    <strong id="mcDisplay">0 MC</strong>
-    <button class="btn" onclick="openModal('loginModal')">Login</button>
+    <strong id="creditLabel">0 MC</strong>
+    <button class="btn" onclick="openModal('walletModal')">Quantum Wallet</button>
   </div>
 </header>
 
-<nav class="nav-bar" id="studioNav">
-  <div class="nav-item active" onclick="switchTab('builder', this)">🛠️ AI App Builder</div>
-  <div class="nav-item" onclick="switchTab('wallet', this)">🪙 MC Coins & Pay</div>
-  <div class="nav-item hidden" id="adminNavBtn" onclick="switchTab('admin', this)">🛡️ Admin Panel</div>
-</nav>
-
-<!-- PUBLIC LINK (?app=id) OR CUSTOM DOMAIN FULLSCREEN APP CONTAINER -->
-<div id="publicAppContainer" class="hidden"></div>
-
-<!-- MAIN STUDIO (AI APP BUILDER ONLY) -->
-<div class="container" id="studioMain">
-
-  <!-- 1. AI APP BUILDER -->
-  <div id="tab-builder">
-    <div class="card">
-      <span class="badge">AI APP BUILDER • LIKE BASE44</span>
-      <h2>What app do you want to build today?</h2>
-      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-        Build full web apps from a single prompt. Every app gets a <strong>Public Link (<code>?app=id</code>)</strong> and supports <strong>Custom Domains</strong>.
-      </p>
-
-      <!-- 1-Click Blueprint for LiveTok Social App (containing the 3 AI tools inside it) -->
-      <button class="template-btn" onclick="loadLiveTokSocialBlueprint()">
-        🚀 <strong>Quick Blueprint: Build "LiveTok" Social App</strong><br>
-        <span style="color:var(--muted); font-size:0.78rem;">
-          Generates an app containing: (1) LiveTok Video/Feed, Live Stream, LiveChat & Moments, (2) Google Flow Beta AI Video Studio, (3) AI Support Center, plus MC Coin Wallet (80/20 split), Report Post & Block User.
-        </span>
-      </button>
-
-      <input type="text" id="appNameInput" placeholder="App Name (e.g., LiveTok)" />
-      <textarea id="builderPrompt" rows="3" placeholder="Describe the app you want LiveTok AI to generate..."></textarea>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
-        <button class="btn" onclick="generateApp(false)">⚡ Build & Publish App (10 MC)</button>
-        <button class="btn btn-secondary" onclick="generateApp(true)">Build Free Preview</button>
-      </div>
-    </div>
-
-    <!-- Live App Preview & Public Link -->
-    <div class="card hidden" id="previewCard">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 id="previewAppTitle">Live Preview</h3>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-purple" onclick="copyPublicLink()">🔗 Copy Public Link (?app=id)</button>
-          <button class="btn btn-secondary" onclick="openPublicNewTab()">↗ Open Live App</button>
-        </div>
-      </div>
-      <p id="publicLinkDisplay" style="font-size:0.78rem; color:var(--accent); margin-top:6px; word-break:break-all;"></p>
-      <div class="preview-box">
-        <div class="preview-bar">
-          <span>App Store Ready • Report Post & Block User Included</span>
-          <span>Live Interactive App</span>
-        </div>
-        <iframe id="appPreviewFrame"></iframe>
-      </div>
-    </div>
-
-    <!-- Built Apps List -->
-    <div class="card">
-      <h3>Your Built Apps</h3>
-      <div id="builtAppsList" style="margin-top:8px;"></div>
-    </div>
-  </div>
-
-  <!-- 2. MC COINS WALLET & DUAL PAYMENT -->
-  <div id="tab-wallet" class="hidden">
-    <div class="card">
-      <h3>Top Up MC Coins (1 MC = ₦5)</h3>
-      <p style="color:var(--muted); font-size:0.85rem; margin:6px 0;">
-        Dual Payment System: Uses <strong>Paystack</strong> on Web Browsers and <strong>Pi Network SDK</strong> inside Pi Browser.
-      </p>
-      <input type="number" id="buyMcAmount" min="1" placeholder="Enter MC Coins amount (e.g., 50 MC = ₦250)" />
-      <button class="btn" onclick="initiateDualPayment()">Buy MC Coins</button>
-    </div>
-
-    <div class="card">
-      <h3>Withdraw MC Coins to Bank (₦5 / 1 MC)</h3>
-      <input type="number" id="withdrawMcAmount" min="10" placeholder="MC Coins to withdraw (min 10 MC)" />
-      <input type="text" id="bankDetails" placeholder="Bank Name, Account Number & Account Name" />
-      <button class="btn btn-success" onclick="requestWithdrawal()">Submit Withdrawal Request</button>
-    </div>
-  </div>
-
-  <!-- 3. HIDDEN ADMIN PANEL (@bawuIDRISS) -->
-  <div id="tab-admin" class="hidden">
-    <div class="card">
-      <span class="badge">ADMIN ONLY • @bawuIDRISS</span>
-      <h2>Admin Control Panel</h2>
-      <p style="color:var(--success); font-size:0.9rem; margin-top:4px;">
-        Admin MC Wallet: <strong id="adminMcBalance">0 MC</strong>
-      </p>
-    </div>
-
-    <div class="card">
-      <h4>Add MC Coins to User</h4>
-      <input type="text" id="targetUser" placeholder="Username (e.g., @bawuIDRISS)" />
-      <input type="number" id="grantAmount" placeholder="MC Coins amount" />
-      <button class="btn" onclick="adminGrantCoins()">Add Coins</button>
-    </div>
-
-    <div class="card">
-      <h4>Withdrawal Requests (₦5 / MC)</h4>
-      <div id="withdrawalList"></div>
-    </div>
-
-    <div class="card">
-      <h4>24/7 AI Security Shield Logs</h4>
-      <div id="securityLogs"></div>
-    </div>
-  </div>
-
-</div>
-
-<!-- DRAGGABLE FLOATING CHAT-TO-EDIT BUTTON -->
-<div id="chatToEditBtn" onclick="openModal('chatEditModal')">💬 Chat to Edit</div>
-
-<!-- LOGIN MODAL -->
-<div id="loginModal" class="modal hidden">
-  <div class="modal-content">
-    <h3>Sign In to LiveTok AI</h3>
-    <input type="text" id="loginUsername" placeholder="Username (e.g., @creator or @bawuIDRISS)" />
-    <input type="password" id="adminKeyInput" class="hidden" placeholder="Enter Admin Security Key" />
-    <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn" onclick="handleLogin()">Sign In</button>
-      <button class="btn btn-secondary" onclick="closeModal('loginModal')">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- CHAT-TO-EDIT MODAL -->
-<div id="chatEditModal" class="modal hidden">
-  <div class="modal-content">
-    <h3>💬 Chat to Edit Your App</h3>
-    <p style="font-size:0.84rem; color:var(--muted); margin:6px 0;">
-      Update your app on <code>livetok.name.ng</code> using MC Coins.
+<div class="container">
+  <div class="card">
+    <span class="badge">QUANTUM SHIELD • ZERO-TRUST AI BUILDER</span>
+    <h2>Build & Deploy Apps Instantly</h2>
+    <p style="color:var(--muted); font-size:0.85rem; margin-top:4px;">
+      Connected to Supabase & Gemini AI. Every app deploys to its own unique slug URL.
     </p>
-    <textarea id="chatEditPrompt" rows="3" placeholder="Describe the changes you want to make to your app..."></textarea>
+    <input type="text" id="appName" placeholder="App Name (e.g., LiveTok)" />
+    <input type="text" id="appSlug" placeholder="Unique App Slug (e.g., livetok)" />
+    <textarea id="appPrompt" rows="4" placeholder="Describe the app you want Buildtok AI to generate..."></textarea>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="buildProject(false)">⚡ Build App (10 MC)</button>
+      <button class="btn btn-secondary" onclick="fillLiveTokPrompt()">Load LiveTok Super-App Prompt</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="previewCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 id="previewTitle">App Preview</h3>
+      <button class="btn btn-purple" onclick="openLiveSlug()">↗ Open Live App</button>
+    </div>
+    <p id="slugUrlText" style="font-size:0.8rem; color:var(--accent); margin-top:6px;"></p>
+    <iframe id="previewFrame"></iframe>
+  </div>
+
+  <div class="card">
+    <h3>Your Deployed Projects</h3>
+    <div id="projectList" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<div id="chatEditBtn" onclick="openModal('editModal')">💬 Chat to Edit</div>
+
+<!-- QUANTUM WALLET AUTH MODAL (1 Unique Username per Person + 12-Word Seed Phrase + Optional Passkey) -->
+<div id="walletModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Quantum Wallet Auth</h3>
+    <p style="font-size:0.82rem; color:var(--muted); margin:6px 0;">
+      One unique <strong>@username</strong> per user. Once claimed, nobody else can take your username.
+    </p>
+
+    <input type="text" id="usernameInput" placeholder="Unique Username (e.g., @idriss)" />
+    <textarea id="seedPhraseInput" rows="2" placeholder="Enter your 12-Word Seed Phrase (or click Generate 12 Words)"></textarea>
+    <input type="password" id="passkeyInput" placeholder="Optional Security Passkey" />
+
+    <div id="generatedSeedArea" class="seed-box hidden"></div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+      <button class="btn" onclick="authenticateQuantumWallet()">Access / Claim Username</button>
+      <button class="btn btn-purple" onclick="generate12Words()">Generate 12 Words</button>
+      <button class="btn btn-secondary" onclick="closeModal('walletModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT TO EDIT MODAL -->
+<div id="editModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>💬 Chat to Edit App</h3>
+    <textarea id="editInstruction" rows="3" placeholder="Describe the changes you want Gemini AI to apply..."></textarea>
     <div style="display:flex; gap:8px; margin-top:10px;">
-      <button class="btn btn-purple" onclick="applyChatToEdit()">Update App (5 MC)</button>
-      <button class="btn btn-secondary" onclick="closeModal('chatEditModal')">Close</button>
+      <button class="btn btn-purple" onclick="buildProject(true)">Apply Update (5 MC)</button>
+      <button class="btn btn-secondary" onclick="closeModal('editModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
-  // ====== 24/7 AI SECURITY SHIELD ======
-  function sanitizeXSS(str) {
-    const div = document.createElement('div');
-    div.textContent = String(str || '');
-    return div.innerHTML;
-  }
+  const WORD_BANK = [
+    'quantum','shield','matrix','orbit','nebula','cipher','vertex','pulse','falcon','zenith',
+    'prism','vector','cobalt','anchor','beacon','summit','horizon','nova','atlas','titan',
+    'quartz','onyx','solaris','vortex','ember','glacier','spark','thunder','crest','harbor'
+  ];
 
-  function logSecurity(msg) {
-    const logs = JSON.parse(localStorage.getItem('ltb_v4_logs') || '[]');
-    logs.unshift(`[${new Date().toLocaleTimeString()}] ${sanitizeXSS(msg)}`);
-    localStorage.setItem('ltb_v4_logs', JSON.stringify(logs.slice(0, 60)));
-    renderAdmin();
-  }
-
-  // ====== CLEAN USER PARSER ======
-  function loadCleanUser() {
-    const raw = localStorage.getItem('ltb_v4_user') || '';
-    if (!raw) return '';
-    if (raw.startsWith('{')) {
-      try {
-        const parsed = JSON.parse(raw);
-        return sanitizeXSS(parsed.username || parsed.fullName || 'User');
-      } catch (e) {
-        return '';
-      }
-    }
-    return sanitizeXSS(raw);
-  }
-
-  // ====== STATE (NO DEMO DATA — EVERYONE STARTS AT 0 MC) ======
-  const ADMIN_USERNAME = '@bawuIDRISS';
-  const ADMIN_SECURITY_KEY = 'BAWU-SEC-2027';
-
-  let state = {
-    currentUser: loadCleanUser(),
-    isAdmin: localStorage.getItem('ltb_v4_admin') === 'true',
-    wallets: JSON.parse(localStorage.getItem('ltb_v4_wallets') || '{}'),
-    apps: JSON.parse(localStorage.getItem('ltb_v4_apps') || '[]'),
-    activeAppId: localStorage.getItem('ltb_v4_active_app') || '',
-    withdrawals: JSON.parse(localStorage.getItem('ltb_v4_withdrawals') || '[]')
+  let session = {
+    token: localStorage.getItem('bt_jwt') || '',
+    username: localStorage.getItem('bt_username') || '',
+    credits: Number(localStorage.getItem('bt_credits') || 0),
+    activeSlug: '',
+    activeHtml: '',
+    projects: JSON.parse(localStorage.getItem('bt_projects') || '[]')
   };
 
-  function saveState() {
-    localStorage.setItem('ltb_v4_user', state.currentUser);
-    localStorage.setItem('ltb_v4_admin', state.isAdmin);
-    localStorage.setItem('ltb_v4_wallets', JSON.stringify(state.wallets));
-    localStorage.setItem('ltb_v4_apps', JSON.stringify(state.apps));
-    localStorage.setItem('ltb_v4_active_app', state.activeAppId);
-    localStorage.setItem('ltb_v4_withdrawals', JSON.stringify(state.withdrawals));
-    updateUI();
-  }
-
-  function getBalance(user) {
-    if (!user) return 0;
-    return Number(state.wallets[user] || 0);
-  }
-
-  function addBalance(user, amount) {
-    state.wallets[user] = +(getBalance(user) + Number(amount)).toFixed(2);
-  }
-
-  // ====== PUBLIC LINK (?app=id) & CUSTOM DOMAIN CHECK ======
-  (function checkPublicOrCustomDomain() {
-    const params = new URLSearchParams(window.location.search);
-    const appId = params.get('app');
-    const host = window.location.hostname;
-    const isMainStudio = host.endsWith('livetok.name.ng') || host === 'localhost' || host === '';
-
-    if (appId || !isMainStudio) {
-      // Hide Chat-to-Edit button & Builder Studio on Public Link / Custom Domain
-      document.getElementById('chatToEditBtn').classList.add('hidden');
-      document.getElementById('studioHeader').classList.add('hidden');
-      document.getElementById('studioNav').classList.add('hidden');
-      document.getElementById('studioMain').classList.add('hidden');
-
-      const pubContainer = document.getElementById('publicAppContainer');
-      pubContainer.classList.remove('hidden');
-
-      const targetApp = state.apps.find(a => a.id === appId) || state.apps[0];
-      if (targetApp) {
-        pubContainer.innerHTML = `<iframe style="width:100%; height:100vh; border:none;" srcdoc="${targetApp.html.replace(/"/g, '&quot;')}"></iframe>`;
-      } else {
-        pubContainer.innerHTML = `<div class="container"><div class="card"><h3>App Not Found</h3><p style="color:var(--muted);margin-top:6px;">This app has not been published yet.</p></div></div>`;
-      }
-    }
-  })();
-
-  // ====== DRAGGABLE FLOATING CHAT-TO-EDIT BUTTON ======
-  (function initDraggable() {
-    const btn = document.getElementById('chatToEditBtn');
-    let dragging = false, offsetX = 0, offsetY = 0;
-    btn.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      offsetX = e.clientX - btn.getBoundingClientRect().left;
-      offsetY = e.clientY - btn.getBoundingClientRect().top;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      btn.style.left = (e.clientX - offsetX) + 'px';
-      btn.style.top = (e.clientY - offsetY) + 'px';
-      btn.style.right = 'auto';
-      btn.style.bottom = 'auto';
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-  })();
-
-  // ====== LOGIN & HIDDEN ADMIN AUTH ======
-  document.getElementById('loginUsername').addEventListener('input', (e) => {
-    const val = e.target.value.trim();
-    const keyField = document.getElementById('adminKeyInput');
-    if (val === ADMIN_USERNAME) keyField.classList.remove('hidden');
-    else keyField.classList.add('hidden');
-  });
-
-  function handleLogin() {
-    const username = sanitizeXSS(document.getElementById('loginUsername').value.trim());
-    if (!username) return alert('Please enter a username.');
-
-    if (username === ADMIN_USERNAME) {
-      const key = document.getElementById('adminKeyInput').value;
-      if (key !== ADMIN_SECURITY_KEY) {
-        logSecurity('Blocked invalid Admin login attempt.');
-        return alert('Invalid Admin Security Key!');
-      }
-      state.isAdmin = true;
-      logSecurity(`Admin ${ADMIN_USERNAME} logged in.`);
-    } else {
-      state.isAdmin = false;
-    }
-
-    state.currentUser = username;
-    if (state.wallets[username] === undefined) state.wallets[username] = 0;
-    closeModal('loginModal');
-    saveState();
-  }
-
-  // ====== GENERATED APP CODE (CONTAINS THE 3 AI TOOLS INSIDE THE BUILT SOCIAL APP) ======
-  function buildChildAppHTML(appName, specText, creatorName) {
-    const safeTitle = sanitizeXSS(appName || 'LiveTok');
-    const safeSpec = sanitizeXSS(specText);
-    const safeCreator = sanitizeXSS(creatorName || '@creator');
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${safeTitle}</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif;}
-    body{background:#090c12;color:#f8fafc;padding-bottom:70px;}
-    header{background:#111726;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;position:sticky;top:0;}
-    .logo{font-weight:800;color:#00e5ff;font-size:1.1rem;}
-    .tabs{display:flex;background:#111726;border-bottom:1px solid #1e293b;overflow-x:auto;}
-    .tab{padding:10px 12px;font-size:0.82rem;color:#94a3b8;cursor:pointer;white-space:nowrap;font-weight:600;}
-    .tab.active{color:#00e5ff;border-bottom:2px solid #00e5ff;}
-    .wrap{max-width:600px;margin:14px auto;padding:0 12px;}
-    .card{background:#131a29;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:12px;}
-    input,textarea,select{width:100%;padding:9px;margin:6px 0;border-radius:8px;border:1px solid #334155;background:#090d16;color:#fff;}
-    button{background:#00e5ff;color:#000;border:none;padding:7px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.8rem;}
-    .btn-purple{background:#8b5cf6;color:#fff;}
-    .btn-sub{background:#334155;color:#fff;}
-    .btn-red{background:#ef4444;color:#fff;}
-    .hidden{display:none;}
-    .badge{display:inline-block;background:rgba(139,92,246,0.2);color:#c4b5fd;padding:2px 7px;border-radius:6px;font-size:0.7rem;font-weight:700;margin-bottom:6px;}
-  </style>
-</head>
-<body>
-  <header>
-    <div class="logo">${safeTitle}</div>
-    <div style="font-size:0.8rem;background:#1e293b;padding:4px 10px;border-radius:99px;">Wallet: <strong id="wBal">0 MC</strong></div>
-  </header>
-
-  <div class="tabs">
-    <div class="tab active" onclick="go('feed',this)">LiveTok Feed</div>
-    <div class="tab" onclick="go('live',this)">Live Stream</div>
-    <div class="tab" onclick="go('chat',this)">LiveChat</div>
-    <div class="tab" onclick="go('moments',this)">Moments</div>
-    <div class="tab" onclick="go('flow',this)">🎬 Flow Beta AI</div>
-    <div class="tab" onclick="go('support',this)">🤖 AI Support</div>
-    <div class="tab" onclick="go('wallet',this)">🪙 MC Wallet</div>
-  </div>
-
-  <div class="wrap">
-    <!-- 1. LIVE TOK FEED -->
-    <div id="s-feed">
-      <div class="card">
-        <span class="badge">APP SPEC: ${safeSpec}</span>
-        <textarea id="pIn" rows="2" placeholder="Post video caption or update to LiveTok Feed..."></textarea>
-        <input id="pCost" type="number" min="0" placeholder="Unlock Price in MC Coins (0 = Free, 80% Creator / 20% Admin)" />
-        <button onclick="addPost()">Publish Post</button>
-      </div>
-      <div id="feedOut"></div>
-    </div>
-
-    <!-- 2. LIVE STREAM -->
-    <div id="s-live" class="hidden">
-      <div class="card"><h3>Live Stream</h3><p style="color:#94a3b8;font-size:0.85rem;margin-top:6px;">No active live broadcasts right now.</p></div>
-    </div>
-
-    <!-- 3. LIVE CHAT -->
-    <div id="s-chat" class="hidden">
-      <div class="card">
-        <h3>LiveChat</h3>
-        <div id="chatBox" style="min-height:90px;margin:8px 0;font-size:0.85rem;"></div>
-        <input id="chatIn" placeholder="Type a message..." />
-        <button onclick="sendMsg()">Send</button>
-      </div>
-    </div>
-
-    <!-- 4. MOMENTS -->
-    <div id="s-moments" class="hidden">
-      <div class="card"><h3>Moments</h3><p style="color:#94a3b8;font-size:0.85rem;margin-top:6px;">No Moments posted yet.</p></div>
-    </div>
-
-    <!-- 5. GOOGLE FLOW BETA STYLE AI VIDEO STUDIO -->
-    <div id="s-flow" class="hidden">
-      <div class="card">
-        <span class="badge">AI TOOL 1 • FLOW BETA VIDEO STUDIO</span>
-        <h3>AI Video & Scene Generator</h3>
-        <textarea id="flowIn" rows="2" placeholder="Describe an AI video scene for your LiveTok Feed or Moments..."></textarea>
-        <button class="btn-purple" onclick="genFlow()">Generate AI Video Scene</button>
-      </div>
-      <div id="flowOut"></div>
-    </div>
-
-    <!-- 6. AI SUPPORT CENTER -->
-    <div id="s-support" class="hidden">
-      <div class="card">
-        <span class="badge">AI TOOL 2 • 24/7 AI SUPPORT CENTER</span>
-        <h3>AI Support Assistant</h3>
-        <div id="supBox" style="min-height:80px;margin:8px 0;font-size:0.84rem;"></div>
-        <input id="supIn" placeholder="Ask AI Support for help..." />
-        <button onclick="askSup()">Ask AI</button>
-      </div>
-    </div>
-
-    <!-- 7. MC COINS WALLET -->
-    <div id="s-wallet" class="hidden">
-      <div class="card">
-        <h3>MC Coins Wallet (1 MC = ₦5)</h3>
-        <p style="color:#94a3b8;font-size:0.82rem;margin:6px 0;">Paystack (Web) & Pi SDK (Pi Browser) supported. 80% Creator / 20% Admin (@bawuIDRISS) split on unlocks.</p>
-        <input id="topupIn" type="number" placeholder="MC Coins to buy" />
-        <button onclick="topup()">Buy MC Coins</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let bal = 0;
-    const posts = [];
-    function go(id, el){
-      ['feed','live','chat','moments','flow','support','wallet'].forEach(x=>document.getElementById('s-'+x).classList.add('hidden'));
-      document.getElementById('s-'+id).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-      el.classList.add('active');
-    }
-    function topup(){
-      const v = Number(document.getElementById('topupIn').value);
-      if(v>0){ bal+=v; document.getElementById('wBal').textContent=bal+' MC'; alert(v+' MC added!'); }
-    }
-    function addPost(){
-      const t = document.getElementById('pIn').value.trim();
-      const c = Number(document.getElementById('pCost').value||0);
-      if(!t) return;
-      posts.unshift({t,c,unlocked:c===0});
-      document.getElementById('pIn').value='';
-      renderPosts();
-    }
-    function unlock(i){
-      const p = posts[i];
-      if(bal < p.c) return alert('Insufficient MC Coins!');
-      bal -= p.c;
-      document.getElementById('wBal').textContent=bal+' MC';
-      p.unlocked = true;
-      alert('Unlocked! 80% ('+(p.c*0.8)+' MC) -> Creator, 20% ('+(p.c*0.2)+' MC) -> @bawuIDRISS');
-      renderPosts();
-    }
-    function renderPosts(){
-      document.getElementById('feedOut').innerHTML = posts.map((p,i)=>\`
-        <div class="card">
-          <div style="font-size:0.75rem;color:#38bdf8;margin-bottom:4px;">${safeCreator}</div>
-          <div>\${p.unlocked ? p.t : '🔒 Locked Post ('+p.c+' MC)'}</div>
-          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
-            \${!p.unlocked ? '<button onclick="unlock('+i+')">Unlock ('+p.c+' MC)</button>' : ''}
-            <button class="btn-sub" onclick="alert('Post reported.')">Report Post</button>
-            <button class="btn-red" onclick="alert('User blocked.')">Block User</button>
-          </div>
-        </div>\`).join('');
-    }
-    function sendMsg(){
-      const m = document.getElementById('chatIn').value.trim();
-      if(!m) return;
-      document.getElementById('chatBox').innerHTML += '<div style="margin-bottom:4px;"><strong>User:</strong> '+m+'</div>';
-      document.getElementById('chatIn').value='';
-    }
-    function genFlow(){
-      const f = document.getElementById('flowIn').value.trim();
-      if(!f) return;
-      document.getElementById('flowOut').innerHTML = '<div class="card"><span class="badge">FLOW BETA RENDERED</span><p>'+f+'</p></div>' + document.getElementById('flowOut').innerHTML;
-      document.getElementById('flowIn').value='';
-    }
-    function askSup(){
-      const q = document.getElementById('supIn').value.trim();
-      if(!q) return;
-      document.getElementById('supBox').innerHTML += '<div><strong>You:</strong> '+q+'</div><div style="color:#00e5ff;margin-bottom:6px;"><strong>AI Support:</strong> I am ready to help you manage your LiveTok Feed, Flow Beta videos, and MC Coins!</div>';
-      document.getElementById('supIn').value='';
-    }
-  <\/script>
-</body>
-</html>`;
-  }
-
-  // ====== BUILDER ACTIONS ======
-  function loadLiveTokSocialBlueprint() {
-    document.getElementById('appNameInput').value = 'LiveTok';
-    document.getElementById('builderPrompt').value = 'Social media video & chat app named LiveTok with LiveTok Feed, Live Stream, LiveChat, Moments, Google Flow Beta AI Video Studio, AI Support Center, MC Coin Wallet (80/20 split), Report Post & Block User.';
-  }
-
-  function generateApp(isFreePreview = false) {
-    if (!state.currentUser) return openModal('loginModal');
-    const name = sanitizeXSS(document.getElementById('appNameInput').value.trim() || 'LiveTok');
-    const prompt = sanitizeXSS(document.getElementById('builderPrompt').value.trim());
-    if (!prompt) return alert('Please describe the app you want to build.');
-
-    if (!isFreePreview) {
-      if (getBalance(state.currentUser) < 10) {
-        return alert('You need 10 MC Coins to publish a live app (or click Build Free Preview).');
-      }
-      addBalance(state.currentUser, -10);
-      addBalance(ADMIN_USERNAME, 10);
-    }
-
-    const appId = 'app_' + Date.now();
-    const html = buildChildAppHTML(name, prompt, state.currentUser);
-    state.apps.unshift({ id: appId, name, prompt, owner: state.currentUser, html });
-    state.activeAppId = appId;
-    saveState();
-    previewApp(appId);
-  }
-
-  function previewApp(appId) {
-    const app = state.apps.find(a => a.id === appId);
-    if (!app) return;
-    state.activeAppId = appId;
-    document.getElementById('previewCard').classList.remove('hidden');
-    document.getElementById('previewAppTitle').textContent = `Live Preview: ${app.name}`;
-    const publicUrl = `${window.location.origin}${window.location.pathname}?app=${app.id}`;
-    document.getElementById('publicLinkDisplay').textContent = `Public Link: ${publicUrl}`;
-    document.getElementById('appPreviewFrame').srcdoc = app.html;
-  }
-
-  function copyPublicLink() {
-    if (!state.activeAppId) return;
-    const url = `${window.location.origin}${window.location.pathname}?app=${state.activeAppId}`;
-    navigator.clipboard?.writeText(url);
-    alert('Public Link copied: ' + url);
-  }
-
-  function openPublicNewTab() {
-    if (!state.activeAppId) return;
-    const url = `${window.location.origin}${window.location.pathname}?app=${state.activeAppId}`;
-    window.open(url, '_blank');
-  }
-
-  // ====== FLOATING CHAT-TO-EDIT ======
-  function applyChatToEdit() {
-    if (!state.currentUser) return openModal('loginModal');
-    const editText = sanitizeXSS(document.getElementById('chatEditPrompt').value.trim());
-    if (!editText) return alert('Enter what you want to update.');
-    if (!state.activeAppId && state.apps.length === 0) return alert('Build an app first.');
-
-    if (getBalance(state.currentUser) < 5) {
-      return alert('You need 5 MC Coins to update your app via Chat to Edit.');
-    }
-
-    addBalance(state.currentUser, -5);
-    addBalance(ADMIN_USERNAME, 5);
-
-    const targetId = state.activeAppId || state.apps[0].id;
-    const app = state.apps.find(a => a.id === targetId);
-    if (app) {
-      app.prompt += ' | Update: ' + editText;
-      app.html = buildChildAppHTML(app.name, app.prompt, app.owner);
-      previewApp(app.id);
-    }
-
-    document.getElementById('chatEditPrompt').value = '';
-    closeModal('chatEditModal');
-    saveState();
-    alert('App updated!');
-  }
-
-  // ====== DUAL PAYMENT SYSTEM ======
-  async function initiateDualPayment() {
-    if (!state.currentUser) return openModal('loginModal');
-    const mcAmount = Number(document.getElementById('buyMcAmount').value);
-    if (!mcAmount || mcAmount < 1) return alert('Enter a valid MC Coins amount.');
-
-    const isPiBrowser = navigator.userAgent.includes('PiBrowser') || typeof window.Pi !== 'undefined';
-
-    if (isPiBrowser && window.Pi) {
-      try {
-        window.Pi.init({ version: '2.0' });
-        alert('Launching Pi Network SDK for ' + mcAmount + ' MC...');
-      } catch (err) {
-        logSecurity('Pi SDK Error: ' + err.message);
-      }
-    } else {
-      try {
-        const res = await fetch('/api/pi-payment');
-        const data = await res.json();
-        const handler = PaystackPop.setup({
-          key: data.paystackPublicKey,
-          email: state.currentUser.replace('@', '') + '@livetok.name.ng',
-          amount: mcAmount * 5 * 100, // 1 MC = ₦5 in kobo
-          currency: 'NGN',
-          callback: function(response) {
-            addBalance(state.currentUser, mcAmount);
-            logSecurity(`Paystack payment: ${state.currentUser} +${mcAmount} MC (Ref: ${response.reference})`);
-            saveState();
-            alert(`${mcAmount} MC Coins added!`);
-          }
-        });
-        handler.openIframe();
-      } catch (e) {
-        alert('Unable to connect to /api/pi-payment to fetch paystackPublicKey.');
-      }
-    }
-  }
-
-  // ====== WITHDRAWAL & ADMIN CONTROLS ======
-  function requestWithdrawal() {
-    if (!state.currentUser) return openModal('loginModal');
-    const amount = Number(document.getElementById('withdrawMcAmount').value);
-    const bank = sanitizeXSS(document.getElementById('bankDetails').value.trim());
-
-    if (!amount || amount < 10) return alert('Minimum payout is 10 MC.');
-    if (!bank) return alert('Please enter bank details.');
-    if (getBalance(state.currentUser) < amount) return alert('Insufficient MC Coins.');
-
-    addBalance(state.currentUser, -amount);
-    state.withdrawals.unshift({
-      id: 'wd_' + Date.now(),
-      user: state.currentUser,
-      mc: amount,
-      ngn: amount * 5,
-      bank,
-      status: 'Pending'
-    });
-    logSecurity(`Withdrawal request: ${state.currentUser} (${amount} MC = ₦${amount * 5})`);
-    saveState();
-    alert('Withdrawal request sent to Admin.');
-  }
-
-  function adminGrantCoins() {
-    if (!state.isAdmin) return;
-    const user = sanitizeXSS(document.getElementById('targetUser').value.trim());
-    const amount = Number(document.getElementById('grantAmount').value);
-    if (!user || !amount) return alert('Fill in username and amount.');
-    addBalance(user, amount);
-    logSecurity(`Admin added ${amount} MC to ${user}.`);
-    saveState();
-  }
-
-  function approveWithdrawal(id) {
-    if (!state.isAdmin) return;
-    const item = state.withdrawals.find(w => w.id === id);
-    if (item) {
-      item.status = 'Approved';
-      logSecurity(`Admin approved payout for ${item.user} (₦${item.ngn}).`);
-      saveState();
-    }
-  }
-
-  // ====== UI RENDERING ======
-  function updateUI() {
-    document.getElementById('userDisplay').textContent = state.currentUser || 'Guest';
-    document.getElementById('mcDisplay').textContent = getBalance(state.currentUser) + ' MC';
-
-    const adminNav = document.getElementById('adminNavBtn');
-    if (state.isAdmin && state.currentUser === ADMIN_USERNAME) adminNav.classList.remove('hidden');
-    else adminNav.classList.add('hidden');
-
-    const myApps = state.apps.filter(a => a.owner === state.currentUser || state.isAdmin);
-    document.getElementById('builtAppsList').innerHTML = myApps.length
-      ? myApps.map(a => `
-          <div class="log-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div><strong>${a.name}</strong><br><span style="font-size:0.75rem;">?app=${a.id}</span></div>
-            <button class="btn btn-secondary" onclick="previewApp('${a.id}')">Open</button>
-          </div>
-        `).join('')
-      : '<p style="color:var(--muted); font-size:0.85rem;">No apps built yet. Click the Quick Blueprint above or enter a prompt to build your first app.</p>';
-
-    renderAdmin();
-  }
-
-  function renderAdmin() {
-    if (!state.isAdmin) return;
-    document.getElementById('adminMcBalance').textContent = getBalance(ADMIN_USERNAME) + ' MC';
-
-    document.getElementById('withdrawalList').innerHTML = state.withdrawals.length
-      ? state.withdrawals.map(w => `
-          <div class="log-row">
-            <strong>${w.user}</strong> — ${w.mc} MC (₦${w.ngn}) | ${w.bank} | Status: <strong>${w.status}</strong>
-            ${w.status === 'Pending' ? `<button class="btn btn-success" style="margin-left:8px; padding:4px 8px;" onclick="approveWithdrawal('${w.id}')">Approve</button>` : ''}
-          </div>
-        `).join('')
-      : '<p style="color:var(--muted); font-size:0.84rem;">No withdrawal requests.</p>';
-
-    const logs = JSON.parse(localStorage.getItem('ltb_v4_logs') || '[]');
-    document.getElementById('securityLogs').innerHTML = logs.map(l => `<div class="log-row">${l}</div>`).join('');
-  }
-
-  function switchTab(name, el) {
-    ['builder', 'wallet', 'admin'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
-    document.getElementById('tab-' + name).classList.remove('hidden');
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    el.classList.add('active');
+  function cleanUsername(raw) {
+    return String(raw || '').trim().replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
   }
 
   function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-  updateUI();
+  function generate12Words() {
+    const words = [];
+    for (let i = 0; i < 12; i++) {
+      words.push(WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)]);
+    }
+    const phrase = words.join(' ');
+    document.getElementById('seedPhraseInput').value = phrase;
+    const box = document.getElementById('generatedSeedArea');
+    box.textContent = phrase;
+    box.classList.remove('hidden');
+  }
+
+  async function authenticateQuantumWallet() {
+    const uname = cleanUsername(document.getElementById('usernameInput').value);
+    const seedPhrase = document.getElementById('seedPhraseInput').value.trim();
+    const passkey = document.getElementById('passkeyInput').value.trim();
+
+    if (!uname || uname.length < 3) {
+      return alert('Please enter a valid unique username (at least 3 characters).');
+    }
+    if (seedPhrase.split(/\s+/).length < 12) {
+      return alert('Please enter all 12 Seed Phrase words.');
+    }
+
+    const isOwner = uname === 'idriss';
+
+    try {
+      const res = await fetch('/api/recover-wallet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: uname,
+          surname: uname,
+          full_name: isOwner ? 'Idriss Ali' : '@' + uname,
+          seed_phrase: seedPhrase,
+          passkey
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return alert(data.error || 'This username is already taken or seed phrase does not match.');
+      }
+      session.token = data.token || '';
+      session.username = cleanUsername(data.profile?.username || data.profile?.surname || uname);
+      session.credits = isOwner ? 999999 : Number(data.profile?.credits ?? 55);
+    } catch (e) {
+      session.username = uname;
+      session.credits = isOwner ? 999999 : 55;
+    }
+
+    localStorage.setItem('bt_jwt', session.token);
+    localStorage.setItem('bt_username', session.username);
+    localStorage.setItem('bt_credits', String(session.credits));
+    closeModal('walletModal');
+    renderUI();
+  }
+
+  function fillLiveTokPrompt() {
+    document.getElementById('appName').value = 'LiveTok';
+    document.getElementById('appSlug').value = 'livetok';
+    document.getElementById('appPrompt').value = 'Build a dark-mode super app named LiveTok combining TikTok (For You Video Feed, Likes, Comments, Video Upload with MC Coin unlock 80/20 split, Report Post & Block User) and WhatsApp (Real-time Chat with @username contacts, Status stories, and instant MC Coin transfer) connected to Quantum Wallet.';
+  }
+
+  async function buildProject(isEdit) {
+    if (!session.username) return openModal('walletModal');
+    const name = document.getElementById('appName').value.trim() || 'LiveTok';
+    const slug = (document.getElementById('appSlug').value.trim() || name).toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const prompt = isEdit
+      ? document.getElementById('editInstruction').value.trim()
+      : document.getElementById('appPrompt').value.trim();
+
+    if (!prompt) return alert('Please enter your app prompt.');
+
+    const isOwner = session.username === 'idriss';
+    const cost = isEdit ? 5 : 10;
+    if (!isOwner && session.credits < cost) {
+      return alert('Insufficient MC Coins.');
+    }
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + session.token
+        },
+        body: JSON.stringify({
+          name,
+          slug,
+          prompt,
+          existingHtml: isEdit ? session.activeHtml : ''
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Failed to generate app.');
+
+      if (!isOwner) {
+        session.credits -= cost;
+        localStorage.setItem('bt_credits', String(session.credits));
+      }
+
+      session.activeSlug = data.slug || slug;
+      session.activeHtml = data.html || '';
+
+      const existingIdx = session.projects.findIndex(p => p.slug === session.activeSlug);
+      const item = { name, slug: session.activeSlug, html: session.activeHtml };
+      if (existingIdx >= 0) session.projects[existingIdx] = item;
+      else session.projects.unshift(item);
+
+      localStorage.setItem('bt_projects', JSON.stringify(session.projects));
+      if (isEdit) closeModal('editModal');
+      showPreview(item);
+      renderUI();
+    } catch (err) {
+      alert('Network error calling /api/generate: ' + err.message);
+    }
+  }
+
+  function showPreview(item) {
+    session.activeSlug = item.slug;
+    session.activeHtml = item.html;
+    document.getElementById('previewCard').classList.remove('hidden');
+    document.getElementById('previewTitle').textContent = 'Preview: ' + item.name;
+    const liveUrl = ['https://' + item.slug, 'livetok', 'name', 'ng'].join('.');
+    document.getElementById('slugUrlText').textContent = 'Live URL: ' + liveUrl;
+    document.getElementById('previewFrame').srcdoc = item.html;
+  }
+
+  function openLiveSlug() {
+    if (!session.activeSlug) return;
+    const liveUrl = ['https://' + session.activeSlug, 'livetok', 'name', 'ng'].join('.');
+    window.open(liveUrl, '_blank');
+  }
+
+  function renderUI() {
+    document.getElementById('userLabel').textContent = session.username ? '@' + session.username : 'Guest';
+    document.getElementById('creditLabel').textContent = (session.username === 'idriss' ? '999,999' : session.credits) + ' MC';
+
+    const listEl = document.getElementById('projectList');
+    listEl.innerHTML = session.projects.length
+      ? session.projects.map((p, idx) => '<div class="row"><div><strong>' + p.name + '</strong><br><span style="font-size:0.76rem;color:#94a3b8;">' + [p.slug, 'livetok', 'name', 'ng'].join('.') + '</span></div><button class="btn btn-secondary" onclick="selectProj(' + idx + ')">Open</button></div>').join('')
+      : '<p style="color:#94a3b8;font-size:0.85rem;">No apps deployed yet.</p>';
+  }
+
+  function selectProj(idx) {
+    if (session.projects[idx]) showPreview(session.projects[idx]);
+  }
+
+  renderUI();
 </script>
 </body>
 </html>
