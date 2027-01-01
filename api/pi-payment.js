@@ -1,10 +1,14 @@
 export default async function handler(req, res) {
+  // Mayar da Paystack Public Key daga Vercel Environment Variables
+  if (req.method === "GET") {
+    return res.status(200).json({ paystackPublicKey: process.env.PAYSTACK_PUBLIC_KEY || "" });
+  }
+
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   const { action, paymentId, txid, reference } = req.body;
 
   try {
-    // 1. Verify Paystack Web Payment (₦5 = 1 MC)
     if (action === "verify_paystack") {
       const verifyRes = await fetch(`https://paystack.co{reference}`, {
         headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` }
@@ -16,7 +20,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ verified: false });
     }
 
-    // 2. Approve Pi Network Payment
     if (action === "approve") {
       const r = await fetch(`https://minepi.com{paymentId}/approve`, {
         method: "POST",
@@ -25,7 +28,6 @@ export default async function handler(req, res) {
       return res.status(200).json(await r.json());
     }
 
-    // 3. Complete Pi Network Payment
     if (action === "complete") {
       const r = await fetch(`https://minepi.com{paymentId}/complete`, {
         method: "POST",
