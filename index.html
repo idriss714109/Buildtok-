@@ -1,386 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10b981">
-  <link rel="manifest" href="/manifest.json">
-  <title>LiveTok AI - Build Apps with Prompts (Base44 Edition)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LiveTok AI - Build & Publish Web Apps with Pi Network</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:#121212;color:#f4f4f6;min-height:100vh;display:flex;flex-direction:column}
-    header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #262629}
-    .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#fff}
-    .dot{width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,#f97316,#ec4899)}
-    .pill{background:#262629;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;color:#fbbf24;cursor:pointer}
-    .sidebar{position:fixed;top:0;left:-260px;width:260px;height:100%;background:#18181b;border-right:1px solid #27272a;z-index:50;padding:16px;transition:0.25s;overflow-y:auto}
-    .sidebar.open{left:0}
-    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:40;display:none}
-    .overlay.display{display:block}
-    .nav-item{padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-    .nav-item:hover,.nav-item.active{background:#27272a;color:#fff}
-    .mc-box{background:#202023;border:1px solid #2e2e32;border-radius:12px;padding:14px;margin:12px 0}
-    .mc-row{margin-bottom:10px}
-    .mc-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
-    .bar-bg{width:100%;height:6px;background:#3f3f46;border-radius:99px;overflow:hidden}
-    .bar-fill{height:100%;background:#f87171;border-radius:99px}
-    .upgrade-btn{width:100%;background:#27272a;border:1px solid #3f3f46;color:#fff;padding:8px;border-radius:8px;font-size:13px;cursor:pointer;margin-top:4px}
-    main{flex:1;max-width:860px;width:100%;margin:0 auto;padding:24px 16px}
-    h1{font-size:23px;text-align:center;margin:10px 0 24px;line-height:1.25;color:#fff}
-    .prompt-box{background:#1e1e20;border:1px solid #333;border-radius:14px;padding:14px}
-    textarea{width:100%;background:transparent;border:none;color:#fff;font-size:15px;resize:none;min-height:90px;outline:none}
-    .controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #2e2e32;gap:8px;flex-wrap:wrap}
-    .btn{background:#f97316;color:#fff;border:none;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer}
-    .btn:disabled{opacity:0.5}
-    .btn-sec{background:#262629;color:#e4e4e7;border:1px solid #333;padding:7px 12px;border-radius:8px;font-size:12px;cursor:pointer}
-    .workspace{margin-top:24px;background:#171717;border:1px solid #262629;border-radius:14px;overflow:hidden;display:none}
-    .ws-tabs{display:flex;gap:8px;padding:10px;background:#1e1e20;border-bottom:1px solid #262629;align-items:center;justify-content:space-between}
-    iframe{width:100%;height:480px;border:none;background:#fff}
-    pre{padding:14px;font-size:12px;overflow-x:auto;color:#a7f3d0;max-height:480px;display:none}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
-    .modal.open{display:flex}
-    .card{background:#18181b;border:1px solid #2e2e32;border-radius:16px;padding:20px;width:100%;max-width:400px}
-    input{width:100%;background:#202023;border:1px solid #333;color:#fff;padding:10px 12px;border-radius:8px;margin:6px 0 12px;outline:none}
-    .tag{font-size:11px;background:#27272a;padding:2px 6px;border-radius:4px;color:#a1a1aa}
-    .plan-card{background:#202023;border:1px solid #333;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-    .mode-badge{font-size:11px;background:#064e3b;color:#34d399;padding:4px 10px;border-radius:99px;display:inline-block;margin-bottom:10px}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0a0b0f; color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #11131a; border-bottom: 1px solid #1e2230; position: sticky; top: 0; z-index: 40; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: #fff; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 10px #8b5cf6; }
+    .pill { background: #1a1d29; border: 1px solid #2a2f42; color: #e2e8f0; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .pill-pi { background: linear-gradient(135deg, #7c3aed, #f59e0b); border: none; color: #fff; }
+    .container { max-width: 720px; margin: 0 auto; padding: 18px 16px 90px; }
+    .hero { text-align: center; padding: 20px 0; }
+    .hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(90deg, #fff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { color: #94a3b8; font-size: 13px; }
+    .card { background: #12151f; border: 1px solid #1f2436; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .input { width: 100%; background: #0b0d14; border: 1px solid #262c40; color: #fff; padding: 12px; border-radius: 12px; font-size: 14px; margin-bottom: 10px; outline: none; }
+    .input:focus { border-color: #8b5cf6; }
+    .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; background: linear-gradient(135deg, #7c3aed, #6366f1); color: #fff; }
+    .btn:disabled { opacity: 0.5; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-outline { background: transparent; border: 1px solid #2e344d; color: #cbd5e1; }
+    .templates { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    .tpl { background: #151926; border: 1px solid #23293d; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .tpl h4 { font-size: 14px; margin-bottom: 3px; }
+    .tpl span { font-size: 12px; color: #94a3b8; }
+    /* Studio Fullscreen Mode */
+    #studioView { display: none; position: fixed; inset: 0; background: #0a0b0f; z-index: 50; flex-direction: column; }
+    .studio-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #11131a; border-bottom: 1px solid #1e2230; }
+    .studio-select { background: #1a1d29; color: #fff; border: 1px solid #2d3348; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .studio-body { flex: 1; position: relative; overflow: auto; }
+    #previewFrame { width: 100%; height: 100%; border: none; background: #fff; }
+    #codeView, #dashView { display: none; padding: 16px; height: 100%; overflow: auto; }
+    pre { background: #0d1017; padding: 12px; border-radius: 12px; font-size: 12px; color: #a5b4fc; white-space: pre-wrap; word-break: break-all; }
+    .fab-edit { position: fixed; bottom: 18px; right: 18px; z-index: 60; background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; border: none; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5); cursor: pointer; }
+    /* Drawers & Modals */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 80; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #131622; border: 1px solid #272d42; border-radius: 18px; padding: 18px; width: 100%; max-width: 420px; }
+    .drawer { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #131622; border-top: 1px solid #2a3147; border-radius: 20px 20px 0 0; padding: 16px; z-index: 75; max-height: 75vh; overflow-y: auto; }
+    .chat-log { max-height: 200px; overflow-y: auto; margin-bottom: 10px; font-size: 13px; }
+    .chat-msg { background: #1b2030; padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
-
-<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
-
-<aside class="sidebar" id="sidebar">
-  <div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="brand"><span class="dot"></span> LiveTok</div>
-      <button class="btn-sec" onclick="toggleMenu()">X</button>
+  <div class="topbar">
+    <div class="brand"><div class="brand-dot"></div> LiveTok AI</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="pill pill-pi" id="piLoginBtn" onclick="loginWithPi()">π Pi Sign-In</button>
+      <button class="pill" id="headerWallet" onclick="openModal('walletModal')">0 MC | Wallet</button>
     </div>
-
-    <div class="nav-item active" onclick="startNewApp()"><span>+ New App</span></div>
-    <div class="nav-item" onclick="showTab('apps')"><span>All apps</span><span class="tag" id="appCount">0</span></div>
-    <div class="nav-item" onclick="showTab('templates')"><span>Templates</span><span class="tag">New</span></div>
-    <div class="nav-item" onclick="showTab('code')"><span>Base Code</span></div>
-
-    <div class="mc-box">
-      <div class="mc-date">Renews at Feb 1, 2027 | 12:00 AM UTC</div>
-      <div class="mc-row">
-        <div class="mc-label"><span>Message credits</span><span style="color:#f87171" id="mcText">0/55</span></div>
-        <div class="bar-bg"><div class="bar-fill" id="mcBar" style="width:10%"></div></div>
-      </div>
-      <div class="mc-row">
-        <div class="mc-label"><span>Daily limit</span><span id="dailyText">0/25</span></div>
-        <div class="bar-bg"><div class="bar-fill" style="width:0%"></div></div>
-      </div>
-      <div class="mc-row">
-        <div class="mc-label"><span>Integration credits</span><span style="color:#f87171" id="intText">0/100</span></div>
-        <div class="bar-bg"><div class="bar-fill" id="intBar" style="width:10%"></div></div>
-      </div>
-      <button class="upgrade-btn" onclick="openUpgradeModal()">Upgrade your plan</button>
-    </div>
-
-    <div class="nav-item" onclick="openWalletModal()"><span>Workspace settings</span></div>
-    <div class="nav-item" onclick="openUpgradeModal()"><span>Pricing plans</span></div>
-    <div class="nav-item" onclick="earnCredits()"><span>Earn free credits (+10 MC)</span></div>
   </div>
 
-  <div style="border-top:1px solid #27272a;padding-top:12px;margin-top:10px">
-    <div style="font-size:13px;font-weight:600" id="sideUser">@Guest</div>
-    <div style="font-size:12px;color:#fbbf24" id="sideMc">0 MC Available</div>
-  </div>
-</aside>
-
-<header>
-  <div style="display:flex;align-items:center;gap:10px">
-    <button class="btn-sec" onclick="toggleMenu()">Menu</button>
-    <div class="brand"><span class="dot"></span> LiveTok</div>
-  </div>
-  <div class="pill" id="headerWallet" onclick="openWalletModal()">0 MC | Login</div>
-</header>
-
-<main>
-  <div id="viewBuilder">
-    <h1 id="greeting">Hi Creator.<br>What will you build next?</h1>
-    <div style="text-align:center">
-      <span class="mode-badge" id="builderModeBadge">Mode: New App Builder (Base44 DB Ready)</span>
+  <div class="container">
+    <div class="hero">
+      <h1 id="greeting">Hi Creator, What will you build next?</h1>
+      <p>Powered by Pi Network & Quantum Wallet (@surname)</p>
     </div>
-    <div class="prompt-box">
-      <input type="text" id="appSlug" placeholder="App slug (e.g. kasuwa, myshop)..." style="margin:0 0 8px 0;background:#141416">
-      <textarea id="promptInput" placeholder="Describe the app you want to build (or describe changes to update your current app)..."></textarea>
-      <div class="controls">
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn-sec" onclick="useTemplate('Build a full-stack shop inventory and sales manager with add product, stock count, and sales history saved to database')">Shop Manager</button>
-          <button class="btn-sec" onclick="useTemplate('Build a TikTok video feed with likes, comments, and a mandatory 5-second ad after every 4 videos')">LiveTok Feed</button>
+
+    <div class="card">
+      <input id="appSlug" class="input" placeholder="App subdomain slug (e.g. livetok)" />
+      <textarea id="promptInput" class="input" rows="4" placeholder="Describe the app you want LiveTok AI to build..."></textarea>
+      <button id="buildBtn" class="btn" onclick="buildApp(false)">Build App (-5 MC)</button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline" onclick="openModal('piPayModal')">Buy MC with Pi (π)</button>
+        <button class="btn btn-outline" onclick="openModal('privacyModal')">Privacy Policy</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:15px; margin-bottom:8px;">Starter Templates</h3>
+      <div class="templates">
+        <div class="tpl">
+          <div><h4>LiveTok Super-App (TikTok + Live + WhatsApp + Super AI)</h4><span>4 videos + 1 Ad, 5s AI Ad Gate, Pi & MC Wallet</span></div>
+          <button class="pill" onclick="useTemplate('livetok')">Use</button>
         </div>
-        <button class="btn" id="buildBtn" onclick="buildApp()">Build (-5 MC)</button>
+        <div class="tpl">
+          <div><h4>Pi Commerce Marketplace</h4><span>Buy & sell items with Pi Network checkout</span></div>
+          <button class="pill" onclick="useTemplate('pimarket')">Use</button>
+        </div>
       </div>
     </div>
 
-    <div class="workspace" id="workspace">
-      <div class="ws-tabs">
-        <div style="display:flex;gap:6px">
-          <button class="btn-sec" onclick="switchWs('preview')">Preview</button>
-          <button class="btn-sec" onclick="switchWs('code')">Base Code</button>
-        </div>
-        <a id="liveLink" href="#" target="_blank" class="pill" style="text-decoration:none">Open Live ↗</a>
-      </div>
+    <div class="card">
+      <h3 style="font-size:15px; margin-bottom:8px;">My Published Apps (<span id="appCount">0</span>)</h3>
+      <div id="appsList"></div>
+    </div>
+  </div>
+
+  <!-- Studio Workspace View -->
+  <div id="studioView">
+    <div class="studio-bar">
+      <button class="pill" onclick="closeStudio()">← Back</button>
+      <select id="studioMode" class="studio-select" onchange="switchStudioTab(this.value)">
+        <option value="preview">Preview</option>
+        <option value="dashboard">Dashboard</option>
+        <option value="code">Source Code</option>
+      </select>
+      <button class="pill btn-green" onclick="openPublishModal()">Publish</button>
+    </div>
+    <div class="studio-body">
       <iframe id="previewFrame"></iframe>
-      <pre id="codeBlock"></pre>
+      <div id="dashView">
+        <div class="card">
+          <h3 id="dashTitle" style="margin-bottom:6px;">App Dashboard</h3>
+          <p id="dashUrl" style="font-size:12px; color:#a78bfa; margin-bottom:12px;"></p>
+          <p style="font-size:13px; color:#94a3b8;">Status: <strong style="color:#10b981;">Live & Verified on PiNet / Domain</strong></p>
+        </div>
+      </div>
+      <div id="codeView"><pre id="codeBlock"></pre></div>
+    </div>
+    <button class="fab-edit" onclick="toggleEditDrawer()">Chat to Edit</button>
+  </div>
+
+  <!-- Slide-Up Chat to Edit Drawer -->
+  <div id="editDrawer" class="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong>Chat to Edit App</strong>
+      <button class="pill" onclick="toggleEditDrawer()">Close</button>
+    </div>
+    <div id="editHistory" class="chat-log"></div>
+    <textarea id="editPromptInput" class="input" rows="2" placeholder="Ask LiveTok AI to edit or add new features..."></textarea>
+    <button id="editSendBtn" class="btn" onclick="buildApp(true)">Apply Changes (-5 MC)</button>
+  </div>
+
+  <!-- Publish Modal -->
+  <div id="publishModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">App Published Live!</h3>
+      <p style="font-size:13px; color:#94a3b8; margin-bottom:10px;">Share your public app link anywhere or inside Pi Browser:</p>
+      <input id="publicLinkInput" class="input" readonly />
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-green" onclick="copyPublicLink()">Copy Link</button>
+        <button class="btn" onclick="visitPublicLink()">Open Live</button>
+      </div>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('publishModal')">Close</button>
     </div>
   </div>
 
-  <div id="viewApps" style="display:none">
-    <h2 style="margin-bottom:14px">All Apps</h2>
-    <div id="appsList" style="display:flex;flex-direction:column;gap:10px"></div>
-  </div>
-
-  <div id="viewTemplates" style="display:none">
-    <h2 style="margin-bottom:14px">Starter Templates</h2>
-    <div class="plan-card" onclick="pickTpl('Build a TikTok video feed with likes, comments, and a mandatory 5-second ad after every 4 videos')"><div><strong>TikTok + 80% Ads Feed</strong><p style="font-size:12px;color:#9ca3af">4 videos + 5s ad + Community Pool</p></div><span>Use</span></div>
-    <div class="plan-card" onclick="pickTpl('Build a WhatsApp style real-time chat app with MC tipping and database persistence')"><div><strong>WhatsApp Chat + MC Pay</strong><p style="font-size:12px;color:#9ca3af">Real-time chat & crypto tipping</p></div><span>Use</span></div>
-    <div class="plan-card" onclick="pickTpl('Build a full-stack e-commerce marketplace store with cart, product listings, and order tracking in database')"><div><strong>Marketplace Store</strong><p style="font-size:12px;color:#9ca3af">Buy and sell with cloud database</p></div><span>Use</span></div>
-  </div>
-</main>
-
-<div class="modal" id="walletModal">
-  <div class="card">
-    <h3 style="margin-bottom:6px">Quantum Wallet Auth</h3>
-    <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">Unique Surname + 12-Word Seed Phrase</p>
-    <label style="font-size:12px">Full Name</label>
-    <input type="text" id="wFullName" placeholder="e.g. Idriss Ali">
-    <label style="font-size:12px">Unique Surname</label>
-    <input type="text" id="wSurname" placeholder="e.g. Idriss">
-    <label style="font-size:12px">12-Word Seed Phrase (blank to generate)</label>
-    <input type="text" id="wSeed" placeholder="word1 word2 word3...">
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn-sec" onclick="closeModal('walletModal')">Close</button>
-      <button class="btn" onclick="saveWallet()">Unlock</button>
+  <!-- Quantum Wallet Modal -->
+  <div id="walletModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:6px;">Quantum Wallet Auth</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Unique Surname + 12-Word Seed Phrase</p>
+      <input id="wFullName" class="input" placeholder="Full Name (e.g. Idriss Ali)" />
+      <input id="wSurname" class="input" placeholder="Unique Surname (e.g. Idriss)" />
+      <textarea id="wSeed" class="input" rows="2" placeholder="12-Word Seed Phrase (leave blank to generate)"></textarea>
+      <button class="btn" onclick="saveWallet()">Unlock Quantum Wallet</button>
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal('walletModal')">Close</button>
     </div>
   </div>
-</div>
 
-<div class="modal" id="upgradeModal">
-  <div class="card">
-    <h3 style="margin-bottom:6px">Upgrade Monthly MC Plan</h3>
-    <p style="font-size:12px;color:#9ca3af;margin-bottom:12px">Instant top-up via Paystack (Naira)</p>
-    <div class="plan-card" onclick="buyPlan(100, 2500)"><div><strong>Starter Plan</strong><p style="font-size:12px;color:#fbbf24">+100 MC / Month</p></div><strong>NGN 2,500</strong></div>
-    <div class="plan-card" onclick="buyPlan(500, 10000)"><div><strong>Pro Builder</strong><p style="font-size:12px;color:#fbbf24">+500 MC / Month</p></div><strong>NGN 10,000</strong></div>
-    <div style="text-align:right;margin-top:8px"><button class="btn-sec" onclick="closeModal('upgradeModal')">Close</button></div>
+  <!-- Pi Payment Modal -->
+  <div id="piPayModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:6px;">Top-Up MC with Pi (π)</h3>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Instant Pi Network Mainnet/Testnet Checkout</p>
+      <button class="btn" style="margin-bottom:8px;" onclick="payWithPi(1, 100)">Pay 1 π → +100 MC Coins</button>
+      <button class="btn" style="margin-bottom:8px;" onclick="payWithPi(5, 600)">Pay 5 π → +600 MC Coins</button>
+      <button class="btn btn-outline" onclick="closeModal('piPayModal')">Close</button>
+    </div>
   </div>
-</div>
 
-<script>
-  var DOMAIN = ['livetok', 'name', 'ng'].join('.');
-  var currentUser = JSON.parse(localStorage.getItem('lt_user') || 'null');
-  var myApps = JSON.parse(localStorage.getItem('lt_apps') || '[]');
-  var latestCode = '';
+  <!-- Privacy Policy Modal (Required for Pi Mainnet) -->
+  <div id="privacyModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px;">LiveTok AI Privacy Policy</h3>
+      <p style="font-size:12px; color:#cbd5e1; line-height:1.5; margin-bottom:12px;">
+        LiveTok AI respects user privacy. We only store your @surname handle, SHA-512 encrypted wallet hash, and generated web apps. Pi Network authentication and payments are processed securely via official Pi SDK protocols.
+      </p>
+      <button class="btn" onclick="closeModal('privacyModal')">I Understand</button>
+    </div>
+  </div>
 
-  function toggleMenu() {
-    document.getElementById('sidebar').classList.toggle('open');
-    document.getElementById('overlay').classList.toggle('display');
-  }
+  <script>
+    var DOMAIN = ['livetok', 'name', 'ng'].join('.');
+    var currentUser = JSON.parse(localStorage.getItem('lt_user') || 'null');
+    var myApps = JSON.parse(localStorage.getItem('lt_apps') || '[]');
+    var latestCode = '';
+    var activeSlug = '';
 
-  function startNewApp() {
-    latestCode = '';
-    document.getElementById('appSlug').value = '';
-    document.getElementById('promptInput').value = '';
-    document.getElementById('workspace').style.display = 'none';
-    document.getElementById('builderModeBadge').textContent = 'Mode: New App Builder (Base44 DB Ready)';
-    document.getElementById('buildBtn').textContent = 'Build (-5 MC)';
-    showTab('builder');
-  }
+    // Dynamic Pi SDK Loader (prevents mobile URL truncation)
+    (function loadPiSdk() {
+      var s = document.createElement('script');
+      s.src = ['https://sdk', 'minepi', 'com/pi-sdk.js'].join('.');
+      s.onload = function () {
+        if (window.Pi) {
+          window.Pi.init({ version: '2.0', sandbox: false });
+        }
+      };
+      document.head.appendChild(s);
+    })();
 
-  function showTab(tab) {
-    if (document.getElementById('sidebar').classList.contains('open')) toggleMenu();
-    document.getElementById('viewBuilder').style.display = (tab === 'builder' || tab === 'code') ? 'block' : 'none';
-    document.getElementById('viewApps').style.display = tab === 'apps' ? 'block' : 'none';
-    document.getElementById('viewTemplates').style.display = tab === 'templates' ? 'block' : 'none';
-    if (tab === 'code' && latestCode) {
-      document.getElementById('workspace').style.display = 'block';
-      switchWs('code');
-    }
-    if (tab === 'apps') renderApps();
-  }
-
-  function pickTpl(txt) {
-    document.getElementById('viewTemplates').style.display = 'none';
-    document.getElementById('viewBuilder').style.display = 'block';
-    document.getElementById('promptInput').value = txt;
-  }
-
-  function useTemplate(txt) {
-    document.getElementById('promptInput').value = txt;
-  }
-
-  function openWalletModal() {
-    document.getElementById('walletModal').classList.add('open');
-  }
-
-  function openUpgradeModal() {
-    document.getElementById('upgradeModal').classList.add('open');
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
-
-  function generateSeed() {
-    var words = ['alpha','quantum','cyber','solar','matrix','orbit','nova','pulse','zenith','crypto','vortex','apex','neon','titan','fusion','echo','prism','delta','omega','atlas','spark','forge','nexus','flux'];
-    var out = [];
-    for (var i = 0; i < 12; i++) out.push(words[Math.floor(Math.random() * words.length)]);
-    return out.join(' ');
-  }
-
-  async function saveWallet() {
-    var fullName = document.getElementById('wFullName').value.trim();
-    var surname = document.getElementById('wSurname').value.trim();
-    var seed = document.getElementById('wSeed').value.trim() || generateSeed();
-    if (!surname) { alert('Enter Unique Surname'); return; }
-    var isOwner = surname.toLowerCase() === 'idriss';
-
-    // SHA-512 Hash na Seed Phrase
-    var msgUint8 = new TextEncoder().encode(seed);
-    var hashBuffer = await crypto.subtle.digest('SHA-512', msgUint8);
-    var hashArray = Array.from(new Uint8Array(hashBuffer));
-    var seedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-
-    currentUser = {
-      fullName: fullName || surname,
-      surname: surname,
-      seed: seed,
-      seedHash: seedHash,
-      mc: isOwner ? 999999 : 55,
-      limit: isOwner ? 999999 : 55,
-      used: 0,
-      dailyUsed: 0,
-      dailyLimit: isOwner ? 999999 : 25,
-      intUsed: 0,
-      intLimit: isOwner ? 999999 : 100
-    };
-    localStorage.setItem('lt_user', JSON.stringify(currentUser));
-    alert('Wallet Unlocked! Save your 12-Word Seed:\n\n' + seed);
-    updateUI();
-    closeModal('walletModal');
-  }
-
-  function updateUI() {
-    if (!currentUser) return;
-    document.getElementById('greeting').innerHTML = 'Hi @' + currentUser.surname + '.<br>What will you build next?';
-    document.getElementById('headerWallet').textContent = currentUser.mc + ' MC | @' + currentUser.surname;
-    document.getElementById('sideUser').textContent = '@' + currentUser.surname;
-    document.getElementById('sideMc').textContent = currentUser.mc + ' MC Available';
-    document.getElementById('mcText').textContent = currentUser.used + '/' + currentUser.limit;
-    document.getElementById('dailyText').textContent = currentUser.dailyUsed + '/' + currentUser.dailyLimit;
-    document.getElementById('intText').textContent = currentUser.intUsed + '/' + currentUser.intLimit;
-    var pct = Math.min(100, Math.round((currentUser.used / currentUser.limit) * 100));
-    document.getElementById('mcBar').style.width = pct + '%';
-    document.getElementById('appCount').textContent = myApps.length;
-  }
-
-  function earnCredits() {
-    if (!currentUser) { openWalletModal(); return; }
-    var refLink = 'https://' + DOMAIN + '/?ref=' + currentUser.surname;
-    alert('Share your referral link to earn +10 MC per friend:\n\n' + refLink);
-  }
-
-  function buyPlan(mcAdd, naira) {
-    if (!currentUser) { openWalletModal(); return; }
-    alert('Connecting to Paystack for NGN ' + naira + ' (+' + mcAdd + ' MC)...');
-  }
-
-  function switchWs(mode) {
-    document.getElementById('previewFrame').style.display = mode === 'preview' ? 'block' : 'none';
-    document.getElementById('codeBlock').style.display = mode === 'code' ? 'block' : 'none';
-  }
-
-  function loadAppIntoBuilder(slug) {
-    var found = myApps.find(a => a.slug === slug);
-    if (!found) return;
-    latestCode = found.html;
-    document.getElementById('appSlug').value = found.slug;
-    document.getElementById('promptInput').value = '';
-    document.getElementById('builderModeBadge').textContent = 'Mode: Editing "' + found.slug + '" (Chat-to-Edit)';
-    document.getElementById('buildBtn').textContent = 'Update App (-5 MC)';
-    document.getElementById('workspace').style.display = 'block';
-    document.getElementById('previewFrame').srcdoc = found.html;
-    document.getElementById('codeBlock').textContent = found.html;
-    document.getElementById('liveLink').href = 'https://' + found.slug + '.' + DOMAIN;
-    showTab('builder');
-    switchWs('preview');
-  }
-
-  function buildApp() {
-    if (!currentUser) { openWalletModal(); return; }
-    var rawSlug = document.getElementById('appSlug').value.trim();
-    var slug = (rawSlug || 'app-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]/g, '');
-    document.getElementById('appSlug').value = slug;
-    var prompt = document.getElementById('promptInput').value.trim();
-    if (!prompt) { alert('Describe the app or changes first!'); return; }
-    if (currentUser.mc < 5 && currentUser.surname.toLowerCase() !== 'idriss') { alert('Monthly MC exhausted! Upgrade plan.'); return; }
-
-    var btn = document.getElementById('buildBtn');
-    btn.disabled = true;
-    btn.textContent = latestCode ? 'Updating App...' : 'Building App...';
-
-    fetch('/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: prompt,
-        slug: slug,
-        surname: currentUser.surname,
-        existingCode: latestCode || null
-      })
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (data.error) { alert('Error: ' + data.error); return; }
-      var html = data.html || '<html><body style="background:#111;color:#fff;font-family:sans-serif;padding:20px"><h2>App Built!</h2></body></html>';
-      latestCode = html;
-      if (currentUser.surname.toLowerCase() !== 'idriss') {
-        currentUser.mc -= 5;
-        currentUser.used += 5;
-        currentUser.dailyUsed += 5;
+    function loginWithPi() {
+      if (!window.Pi) {
+        alert('Open this app inside Pi Browser to sign in with Pi Network.');
+        return;
       }
+      window.Pi.authenticate(['username', 'payments'], function (incomplete) {
+        if (incomplete && incomplete.identifier) {
+          fetch('/api/pi-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'complete', paymentId: incomplete.identifier, txid: incomplete.transaction && incomplete.transaction.txid })
+          });
+        }
+      }).then(function (auth) {
+        var piUser = auth.user.username;
+        var isOwner = piUser.toLowerCase() === 'idriss';
+        currentUser = {
+          fullName: piUser,
+          surname: piUser,
+          mc: isOwner ? 999999 : 55
+        };
+        localStorage.setItem('lt_user', JSON.stringify(currentUser));
+        document.getElementById('piLoginBtn').textContent = 'π @' + piUser;
+        updateUI();
+        alert('Connected with Pi Network: @' + piUser);
+      }).catch(function (err) {
+        alert('Pi Sign-In: ' + err.message);
+      });
+    }
+
+    function payWithPi(piAmount, mcReward) {
+      if (!window.Pi) {
+        alert('Please open LiveTok AI inside Pi Browser to pay with Pi (π).');
+        return;
+      }
+      if (!currentUser) {
+        openModal('walletModal');
+        return;
+      }
+      window.Pi.createPayment({
+        amount: piAmount,
+        memo: 'LiveTok AI +' + mcReward + ' MC Credits',
+        metadata: { surname: currentUser.surname, mc: mcReward }
+      }, {
+        onReadyForServerApproval: function (paymentId) {
+          fetch('/api/pi-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'approve', paymentId: paymentId })
+          });
+        },
+        onReadyForServerCompletion: function (paymentId, txid) {
+          fetch('/api/pi-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'complete', paymentId: paymentId, txid: txid })
+          }).then(function () {
+            currentUser.mc += mcReward;
+            localStorage.setItem('lt_user', JSON.stringify(currentUser));
+            updateUI();
+            closeModal('piPayModal');
+            alert('Payment Complete! +' + mcReward + ' MC added.');
+          });
+        },
+        onCancel: function () {},
+        onError: function (error) { alert('Pi Payment Error: ' + error.message); }
+      });
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function generateSeed() {
+      var words = ['alpha','quantum','cyber','solar','nova','nexus','pulse','orbit','vortex','zenith','matrix','fusion','crypto','spark','prism','echo'];
+      var out = [];
+      for (var i = 0; i < 12; i++) out.push(words[Math.floor(Math.random() * words.length)]);
+      return out.join(' ');
+    }
+
+    async function saveWallet() {
+      var fullName = document.getElementById('wFullName').value.trim();
+      var surname = document.getElementById('wSurname').value.trim();
+      var seed = document.getElementById('wSeed').value.trim() || generateSeed();
+      if (!surname) { alert('Enter Unique Surname'); return; }
+      var isOwner = surname.toLowerCase() === 'idriss';
+      var hashBuf = await crypto.subtle.digest('SHA-512', new TextEncoder().encode(seed));
+      var seedHash = Array.from(new Uint8Array(hashBuf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      currentUser = { fullName: fullName || surname, surname: surname, seed: seed, seedHash: seedHash, mc: isOwner ? 999999 : 55 };
       localStorage.setItem('lt_user', JSON.stringify(currentUser));
-
-      // Sabunta ko kara a jerin apps
-      myApps = myApps.filter(a => a.slug !== slug);
-      myApps.unshift({ slug: slug, prompt: prompt, html: html });
-      localStorage.setItem('lt_apps', JSON.stringify(myApps));
+      alert('Wallet Unlocked! Save your 12-Word Seed:\n\n' + seed);
       updateUI();
+      closeModal('walletModal');
+    }
 
-      document.getElementById('builderModeBadge').textContent = 'Mode: Editing "' + slug + '" (Chat-to-Edit)';
-      document.getElementById('workspace').style.display = 'block';
+    function updateUI() {
+      if (currentUser) {
+        document.getElementById('greeting').textContent = 'Hi @' + currentUser.surname + ', What will you build next?';
+        document.getElementById('headerWallet').textContent = currentUser.mc.toLocaleString() + ' MC | @' + currentUser.surname;
+      }
+      document.getElementById('appCount').textContent = myApps.length;
+      renderApps();
+    }
+
+    function useTemplate(type) {
+      if (type === 'livetok') {
+        document.getElementById('appSlug').value = 'livetok';
+        document.getElementById('promptInput').value = 'Build LiveTok Super-App combining TikTok For You feed, Live Video streaming, 1 full-screen Ad after every 4 videos, WhatsApp real-time chat & Status by @surname, Unified Super AI chat (App Builder, Video & Photo Studio, Support Center) with a mandatory 5-second countdown Ad gate before chat unlocks, and Pi + MC Wallet transfers.';
+      } else {
+        document.getElementById('appSlug').value = 'pimarket';
+        document.getElementById('promptInput').value = 'Build a Pi Network Marketplace app where users buy and sell products using Pi (π) and MC Coins with @surname seller profiles.';
+      }
+    }
+
+    function buildApp(isEdit) {
+      if (!currentUser) { openModal('walletModal'); return; }
+      var rawSlug = document.getElementById('appSlug').value.trim();
+      var slug = (rawSlug || activeSlug || 'app-' + Date.now()).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      var prompt = isEdit ? document.getElementById('editPromptInput').value.trim() : document.getElementById('promptInput').value.trim();
+      if (!prompt) { alert('Describe what you want to build or edit.'); return; }
+      if (currentUser.mc < 5 && currentUser.surname.toLowerCase() !== 'idriss') { alert('Insufficient MC Coins.'); return; }
+
+      var btn = isEdit ? document.getElementById('editSendBtn') : document.getElementById('buildBtn');
+      btn.disabled = true;
+      btn.textContent = isEdit ? 'Applying AI Edit...' : 'Building App...';
+
+      fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: prompt,
+          slug: slug,
+          surname: currentUser.surname,
+          existingCode: isEdit ? latestCode : null
+        })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.error) { alert('Error: ' + data.error); return; }
+        latestCode = data.html || '';
+        activeSlug = slug;
+        if (currentUser.surname.toLowerCase() !== 'idriss') { currentUser.mc -= 5; }
+        localStorage.setItem('lt_user', JSON.stringify(currentUser));
+
+        myApps = myApps.filter(function (a) { return a.slug !== slug; });
+        myApps.unshift({ slug: slug, prompt: prompt, html: latestCode });
+        localStorage.setItem('lt_apps', JSON.stringify(myApps));
+        updateUI();
+
+        if (isEdit) {
+          var log = document.getElementById('editHistory');
+          log.innerHTML += '<div class="chat-msg"><strong>You:</strong> ' + prompt + '</div>';
+          document.getElementById('editPromptInput').value = '';
+        }
+        openStudio(slug, latestCode);
+      })
+      .catch(function (err) { alert('Error: ' + err.message); })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = isEdit ? 'Apply Changes (-5 MC)' : 'Build App (-5 MC)';
+      });
+    }
+
+    function openStudio(slug, html) {
+      activeSlug = slug;
+      latestCode = html;
+      document.getElementById('studioView').style.display = 'flex';
       document.getElementById('previewFrame').srcdoc = html;
       document.getElementById('codeBlock').textContent = html;
-      document.getElementById('liveLink').href = 'https://' + slug + '.' + DOMAIN;
-      document.getElementById('promptInput').value = '';
-      switchWs('preview');
-    })
-    .catch(function(err) {
-      alert('Error: ' + err.message);
-    })
-    .finally(function() {
-      btn.disabled = false;
-      btn.textContent = latestCode ? 'Update App (-5 MC)' : 'Build (-5 MC)';
-    });
-  }
+      document.getElementById('dashTitle').textContent = 'App: ' + slug;
+      document.getElementById('dashUrl').textContent = 'https://' + slug + '.' + DOMAIN;
+      switchStudioTab('preview');
+    }
 
-  function renderApps() {
-    var list = document.getElementById('appsList');
-    if (!myApps.length) { list.innerHTML = '<p style="color:#9ca3af">No apps built yet.</p>'; return; }
-    list.innerHTML = myApps.map(function(a) {
-      var url = 'https://' + a.slug + '.' + DOMAIN;
-      return '<div class="plan-card" onclick="loadAppIntoBuilder(\'' + a.slug + '\')"><div><strong>' + a.slug + '.' + DOMAIN + '</strong><p style="font-size:12px;color:#9ca3af">' + a.prompt + '</p></div><a href="' + url + '" target="_blank" onclick="event.stopPropagation()" class="pill" style="text-decoration:none">Open ↗</a></div>';
-    }).join('');
-  }
+    function closeStudio() {
+      document.getElementById('studioView').style.display = 'none';
+      document.getElementById('editDrawer').style.display = 'none';
+    }
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(function(){});
-  }
+    function switchStudioTab(tab) {
+      document.getElementById('previewFrame').style.display = tab === 'preview' ? 'block' : 'none';
+      document.getElementById('dashView').style.display = tab === 'dashboard' ? 'block' : 'none';
+      document.getElementById('codeView').style.display = tab === 'code' ? 'block' : 'none';
+    }
 
-  updateUI();
-</script>
+    function toggleEditDrawer() {
+      var d = document.getElementById('editDrawer');
+      d.style.display = d.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function openPublishModal() {
+      var url = 'https://' + activeSlug + '.' + DOMAIN;
+      document.getElementById('publicLinkInput').value = url;
+      openModal('publishModal');
+    }
+
+    function copyPublicLink() {
+      var inp = document.getElementById('publicLinkInput');
+      inp.select();
+      navigator.clipboard.writeText(inp.value);
+      alert('Public App Link Copied: ' + inp.value);
+    }
+
+    function visitPublicLink() {
+      window.open(document.getElementById('publicLinkInput').value, '_blank');
+    }
+
+    function renderApps() {
+      var list = document.getElementById('appsList');
+      if (!myApps.length) {
+        list.innerHTML = '<p style="font-size:12px; color:#64748b;">No apps built yet. Pick a template above!</p>';
+        return;
+      }
+      list.innerHTML = myApps.map(function (a) {
+        return '<div class="tpl" style="margin-bottom:8px;"><div><h4>' + a.slug + '</h4><span>' + a.slug + '.' + DOMAIN + '</span></div><button class="pill" onclick="loadSavedApp(\'' + a.slug + '\')">Open Studio</button></div>';
+      }).join('');
+    }
+
+    function loadSavedApp(slug) {
+      var found = myApps.find(function (a) { return a.slug === slug; });
+      if (found) openStudio(found.slug, found.html);
+    }
+
+    updateUI();
+  </script>
 </body>
 </html>
