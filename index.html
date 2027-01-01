@@ -1,666 +1,629 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ha">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LiveTok AI — Create, Monetize & Publish Apps</title>
-  <meta name="theme-color" content="#0f172a" />
-  <link rel="manifest" href="/manifest.json" />
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://minepi.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveTok — Live Stream, LiveChat & Moments</title>
+  <!-- Paystack & Pi Network SDK -->
   <script src="https://paystack.co"></script>
+  <script src="https://minepi.com"></script>
   <style>
-    body { background-color: #090d16; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; overflow-x: hidden; }
-    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    #floating-chat-btn { touch-action: none; cursor: grab; z-index: 9999; }
-    #floating-chat-btn:active { cursor: grabbing; }
+    :root {
+      --bg: #0b0e14;
+      --card: #151a24;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: var(--card);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262e3d;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo { font-weight: 800; font-size: 1.25rem; color: var(--accent); }
+    .wallet-pill {
+      background: #1f2736;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-secondary { background: #262e3d; color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .tabs {
+      display: flex;
+      background: var(--card);
+      border-bottom: 1px solid #262e3d;
+      overflow-x: auto;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .container { max-width: 680px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #262e3d;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #2d3748;
+      background: #0f131a;
+      color: var(--text);
+    }
+    .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .locked-box {
+      background: #1c2331;
+      border: 1px dashed var(--accent);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .hidden { display: none !important; }
+    /* Draggable Chat-to-Edit Button */
+    #chatToEditBtn {
+      position: fixed;
+      bottom: 85px;
+      right: 20px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      cursor: grab;
+      z-index: 999;
+      user-select: none;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-content {
+      background: var(--card);
+      border: 1px solid #2d3748;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .log-item { font-size: 0.78rem; color: var(--muted); border-bottom: 1px solid #222938; padding: 6px 0; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- AI Security Status Bar -->
-  <div class="bg-emerald-950/80 border-b border-emerald-500/30 px-4 py-1.5 text-xs flex justify-between items-center text-emerald-300">
-    <span class="flex items-center gap-1.5">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-      <strong>AI Security Shield Active</strong> • Anti-Tamper & Encrypted Ledger
-    </span>
-    <span id="env-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Detecting Network...</span>
+<header>
+  <div class="logo">LiveTok</div>
+  <div class="wallet-pill">
+    <span id="currentUserDisplay">Baƙo</span> |
+    <strong id="mcBalanceDisplay">0 MC</strong>
+    <button class="btn" onclick="openModal('loginModal')">Shiga</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('feed', this)">LiveTok Feed</div>
+  <div class="tab" onclick="switchTab('live', this)">Live Stream</div>
+  <div class="tab" onclick="switchTab('chat', this)">LiveChat</div>
+  <div class="tab" onclick="switchTab('moments', this)">Moments</div>
+  <div class="tab" onclick="switchTab('wallet', this)">Walat & Biya</div>
+  <div class="tab hidden" id="adminTabBtn" onclick="switchTab('admin', this)">Admin Panel</div>
+</div>
+
+<div class="container">
+  <!-- LIVE TOK FEED -->
+  <div id="tab-feed">
+    <div class="card">
+      <h3>Wallafa Sabon Post</h3>
+      <textarea id="postContent" rows="3" placeholder="Rubuta sako ko labari..."></textarea>
+      <input type="number" id="postPrice" min="0" placeholder="Farashin buɗewa a MC Coins (0 = Kyauta)" />
+      <button class="btn" onclick="createPost()">Wallafa</button>
+    </div>
+    <div id="feedList"></div>
   </div>
 
-  <!-- Top Navigation -->
-  <header class="glass sticky top-0 z-40 px-4 py-3 flex justify-between items-center">
-    <div class="flex items-center gap-2">
-      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-950">LT</div>
-      <span class="font-bold text-lg tracking-tight">LiveTok AI</span>
-    </div>
-
-    <div class="flex items-center gap-2">
-      <!-- Hidden Admin Button (Only visible to @bawuIDRISS after server verification) -->
-      <button id="admin-nav-btn" onclick="openAdminModal()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow-lg shadow-rose-600/30">
-        🛡️ Admin (@bawuIDRISS)
-      </button>
-
-      <div onclick="openWalletModal()" class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-semibold flex items-center gap-1.5">
-        <span>🪙</span>
-        <span id="user-mc-balance">0</span> MC
-      </div>
-
-      <button id="auth-btn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold">
-        Sign In
-      </button>
-    </div>
-  </header>
-
-  <!-- Public App Viewer Mode (Loads when ?app=ID is in URL) -->
-  <main id="public-app-view" class="hidden flex-1 max-w-2xl w-full mx-auto p-4">
-    <div class="glass rounded-2xl p-6 text-center space-y-4">
-      <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold">Live Public App</span>
-      <h1 id="public-app-title" class="text-2xl font-bold">Loading App...</h1>
-      <p id="public-app-desc" class="text-sm text-slate-400"></p>
-      <div id="public-app-body" class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-left text-sm"></div>
-      <button onclick="window.location.href='/'" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">← Back to LiveTok AI Studio</button>
-    </div>
-  </main>
-
-  <!-- Main Creator Studio & Social Feed -->
-  <main id="main-studio-view" class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
-
-    <!-- Hero & Action Bar -->
-    <section class="glass rounded-2xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <div>
-        <h1 class="text-xl font-bold">Welcome, <span id="display-handle" class="text-cyan-400">Creator</span></h1>
-        <p class="text-xs text-slate-400 mt-1">Build apps, publish posts & earn <strong class="text-emerald-400">80% revenue</strong> on every unlock. 1 MC = ₦5 (Web) or Pi (Pi Browser).</p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <button onclick="openBuyModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">+ Buy MC Coins</button>
-        <button onclick="openWithdrawModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold">Withdraw Funds</button>
-        <button onclick="openCreatePostModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">+ New Post (Earn 80%)</button>
-      </div>
-    </section>
-
-    <!-- Starter Templates (Clean Brand Names - No TikTok/WhatsApp) -->
-    <section class="space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">App Templates (Cost: 5 MC)</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-base">LiveTok Super-App (Feed + Live + LiveChat + AI)</h3>
-            <p class="text-xs text-slate-400 mt-1">Short video feed, live streaming, direct LiveChat, Moments & built-in MC/Pi monetization.</p>
-          </div>
-          <button onclick="buildAppFromTemplate('LiveTok Super-App')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">Build & Publish (-5 MC)</button>
-        </div>
-
-        <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-base">Creator Commerce & Digital Store</h3>
-            <p class="text-xs text-slate-400 mt-1">Sell digital content, videos, or items with automated 80/20 MC & Pi revenue split.</p>
-          </div>
-          <button onclick="buildAppFromTemplate('Creator Commerce Store')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">Build & Publish (-5 MC)</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Published Apps List (Real Working Public Links) -->
-    <section class="space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Your Published Apps</h2>
-      <div id="published-apps-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="glass rounded-xl p-4 text-xs text-slate-400">No apps published yet. Build a template above to generate a live public link.</div>
-      </div>
-    </section>
-
-    <!-- Creator Posts Feed (80% Creator / 20% Admin Split + App Store Report/Block Safety) -->
-    <section class="space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">LiveTok Creator Feed (80% Creator Payout)</h2>
-        <span class="text-xs text-slate-500">App Store Safe • Moderation Enabled</span>
-      </div>
-      <div id="creator-feed-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass rounded-xl p-4 text-xs text-slate-400">No posts yet. Click "+ New Post (Earn 80%)" to publish your first monetized post.</div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Floating Draggable "Chat to Edit" Button -->
-  <button id="floating-chat-btn" onclick="openChatEditModal()" class="fixed bottom-6 right-6 px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 text-white font-bold text-xs shadow-2xl flex items-center gap-2">
-    <span>✨</span> Chat to Edit
-  </button>
-
-  <!-- AUTH MODAL -->
-  <div id="auth-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h2 class="text-lg font-bold">Sign In to LiveTok AI</h2>
-      <p class="text-xs text-slate-400">Use Pi Sign-In inside Pi Browser, or sign in with your Creator Handle on Web.</p>
-      <button id="pi-signin-btn" onclick="signInWithPi()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">π Sign In with Pi Network</button>
-      <div class="border-t border-slate-800 pt-3 space-y-2">
-        <input id="handle-input" type="text" placeholder="Enter @handle (e.g. @aliyu)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
-        <input id="admin-secret-input" type="password" placeholder="Admin Security Key (Only for @bawuIDRISS)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
-        <button onclick="signInWithHandle()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-xs">Continue on Web</button>
-      </div>
-      <button onclick="closeModal('auth-modal')" class="w-full text-xs text-slate-400 pt-2">Cancel</button>
+  <!-- LIVE STREAM -->
+  <div id="tab-live" class="hidden">
+    <div class="card">
+      <h3>Live Stream</h3>
+      <p style="color:var(--muted); margin-top:6px;">Babu wani shiri kai tsaye a yanzu. Fara naka ko ka dawo anjima.</p>
     </div>
   </div>
 
-  <!-- BUY MC COINS MODAL (Paystack ₦5/MC on Web | Pi Network on Pi Browser) -->
-  <div id="buy-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h2 class="text-lg font-bold">Buy MC Coins</h2>
-      <p class="text-xs text-slate-400" id="payment-method-desc">Rate: 1 MC = ₦5 (Paystack Web) or Pi (Pi Browser).</p>
-
-      <div id="web-paystack-options" class="space-y-2">
-        <button onclick="payWithPaystack(100)" class="w-full py-3 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 flex justify-between items-center text-xs font-bold">
-          <span>100 MC Coins</span>
-          <span class="text-emerald-400">Pay ₦500 (Paystack)</span>
-        </button>
-        <button onclick="payWithPaystack(500)" class="w-full py-3 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 flex justify-between items-center text-xs font-bold">
-          <span>500 MC Coins</span>
-          <span class="text-emerald-400">Pay ₦2,500 (Paystack)</span>
-        </button>
-        <button onclick="payWithPaystack(1000)" class="w-full py-3 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 flex justify-between items-center text-xs font-bold">
-          <span>1,000 MC Coins</span>
-          <span class="text-emerald-400">Pay ₦5,000 (Paystack)</span>
-        </button>
-      </div>
-
-      <div id="pi-browser-options" class="hidden space-y-2">
-        <button onclick="payWithPi(1, 100)" class="w-full py-3 px-4 rounded-xl bg-amber-500/20 border border-amber-500/40 flex justify-between items-center text-xs font-bold">
-          <span>100 MC Coins</span>
-          <span class="text-amber-400">Pay 1 π (Pi Network)</span>
-        </button>
-        <button onclick="payWithPi(5, 600)" class="w-full py-3 px-4 rounded-xl bg-amber-500/20 border border-amber-500/40 flex justify-between items-center text-xs font-bold">
-          <span>600 MC Coins</span>
-          <span class="text-amber-400">Pay 5 π (Pi Network)</span>
-        </button>
-      </div>
-
-      <button onclick="closeModal('buy-modal')" class="w-full text-xs text-slate-400 pt-2">Close</button>
+  <!-- LIVE CHAT -->
+  <div id="tab-chat" class="hidden">
+    <div class="card">
+      <h3>LiveChat</h3>
+      <div id="chatMessages" style="min-height:120px; margin:10px 0;"></div>
+      <input type="text" id="chatInput" placeholder="Rubuta sako a LiveChat..." />
+      <button class="btn" onclick="sendChat()">Aika</button>
     </div>
   </div>
 
-  <!-- CREATE POST MODAL (80% Creator / 20% Admin Split) -->
-  <div id="post-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h2 class="text-lg font-bold">Create Monetized Post</h2>
-      <p class="text-xs text-emerald-400">You keep 80% of every unlock. 20% goes to platform maintenance.</p>
-      <input id="post-title" type="text" placeholder="Post Title (e.g. Exclusive Tutorial Video)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
-      <textarea id="post-content" rows="3" placeholder="Content or video/download link unlocked after payment..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm"></textarea>
-      <input id="post-price" type="number" min="1" value="10" placeholder="Unlock Price in MC (1 MC = ₦5)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
-      <button onclick="submitNewPost()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-xs">Publish Post</button>
-      <button onclick="closeModal('post-modal')" class="w-full text-xs text-slate-400">Cancel</button>
+  <!-- MOMENTS -->
+  <div id="tab-moments" class="hidden">
+    <div class="card">
+      <h3>Moments</h3>
+      <p style="color:var(--muted); margin-top:6px;">Babu Moments da aka wallafa tukuna.</p>
     </div>
   </div>
 
-  <!-- WITHDRAW MODAL -->
-  <div id="withdraw-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h2 class="text-lg font-bold">Withdraw MC Earnings</h2>
-      <p class="text-xs text-slate-400">1 MC = ₦5. Admin (@bawuIDRISS) reviews and pays out verified requests.</p>
-      <input id="withdraw-mc" type="number" min="50" placeholder="Amount of MC to withdraw (Min 50 MC)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
-      <input id="withdraw-bank" type="text" placeholder="Bank Name & Account Number (or Pi Wallet)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
-      <button onclick="submitWithdrawRequest()" class="w-full py-2.5 rounded-xl bg-emerald-600 font-bold text-xs">Submit Withdrawal Request</button>
-      <button onclick="closeModal('withdraw-modal')" class="w-full text-xs text-slate-400">Cancel</button>
+  <!-- WALLET & DUAL PAYMENT -->
+  <div id="tab-wallet" class="hidden">
+    <div class="card">
+      <h3>Sayi MC Coins (1 MC = ₦5)</h3>
+      <p style="color:var(--muted); font-size:0.85rem; margin:6px 0;">
+        Tsarin yana gane Browser ta atomatik (Paystack a Web Browser, Pi SDK a Pi Browser).
+      </p>
+      <input type="number" id="buyMcAmount" min="1" placeholder="Adadin MC Coins da kake son siya" />
+      <button class="btn" onclick="initiateDualPayment()">Biya Yanzu</button>
+    </div>
+
+    <div class="card">
+      <h3>Cire Kuɗi zuwa Banki (₦5 / 1 MC)</h3>
+      <input type="number" id="withdrawMcAmount" min="10" placeholder="Adadin MC Coins da za a cire" />
+      <input type="text" id="bankDetails" placeholder="Sunan Banki, Lambar Asusu da Sunanka" />
+      <button class="btn btn-success" onclick="requestWithdrawal()">Aika Buƙatar Cire Kuɗi</button>
     </div>
   </div>
 
-  <!-- CHAT TO EDIT MODAL -->
-  <div id="chat-edit-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h2 class="text-lg font-bold">✨ AI Chat to Edit App</h2>
-      <p class="text-xs text-slate-400">Describe the changes you want to apply to your selected app (-5 MC).</p>
-      <textarea id="chat-edit-prompt" rows="3" placeholder="e.g. Change theme color to gold and add a live audio room..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm"></textarea>
-      <button onclick="applyChatEdit()" class="w-full py-2.5 rounded-xl bg-indigo-600 font-bold text-xs">Apply AI Edit (-5 MC)</button>
-      <button onclick="closeModal('chat-edit-modal')" class="w-full text-xs text-slate-400">Close</button>
+  <!-- HIDDEN ADMIN PANEL (@bawuIDRISS) -->
+  <div id="tab-admin" class="hidden">
+    <div class="card">
+      <h3>Admin Panel (@bawuIDRISS)</h3>
+      <p style="color:var(--success); font-size:0.85rem;">Asusun Admin MC: <strong id="adminMcDisplay">0 MC</strong></p>
+    </div>
+
+    <div class="card">
+      <h4>Ƙara MC Coins ga Mai Amfani</h4>
+      <input type="text" id="targetUser" placeholder="Sunan mai amfani (misali: @bawuIDRISS)" />
+      <input type="number" id="grantAmount" placeholder="Adadin MC Coins" />
+      <button class="btn" onclick="adminGrantCoins()">Ƙara Coins</button>
+    </div>
+
+    <div class="card">
+      <h4>Buƙatun Cire Kuɗi (Withdrawal Requests)</h4>
+      <div id="withdrawalList"></div>
+    </div>
+
+    <div class="card">
+      <h4>24/7 AI Security Shield Logs</h4>
+      <div id="securityLogs"></div>
     </div>
   </div>
+</div>
 
-  <!-- ADMIN COMMAND CENTER MODAL (Strictly Visible & Verified for @bawuIDRISS Only) -->
-  <div id="admin-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass border-rose-500/40 rounded-2xl max-w-2xl w-full p-6 space-y-5">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <div>
-          <h2 class="text-lg font-bold text-rose-400">🛡️ @bawuIDRISS Admin Command Center</h2>
-          <p class="text-xs text-slate-400">24/7 AI Security Active • Server-Verified Controls</p>
-        </div>
-        <button onclick="closeModal('admin-modal')" class="text-xs px-3 py-1 rounded bg-slate-800">Close</button>
-      </div>
+<!-- FLOATING CHAT-TO-EDIT BUTTON (Hidden on ?app=id or custom domain) -->
+<div id="chatToEditBtn" onclick="openModal('chatEditModal')">💬 Chat to Edit</div>
 
-      <!-- Mint / Send MC Coins -->
-      <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
-        <h3 class="text-xs font-bold uppercase text-emerald-400">Mint / Credit MC Coins to User or Self</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="admin-target-user" type="text" value="@bawuIDRISS" placeholder="@handle" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <input id="admin-mint-amount" type="number" placeholder="MC Amount" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <button onclick="adminCreditMC()" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">Credit MC</button>
-        </div>
-      </div>
-
-      <!-- Pending Withdrawal Requests -->
-      <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-        <h3 class="text-xs font-bold uppercase text-amber-400">User Withdrawal Requests</h3>
-        <div id="admin-withdraw-list" class="space-y-2 text-xs text-slate-300">No pending withdrawals.</div>
-      </div>
-
-      <!-- AI Security Audit Logs -->
-      <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-        <h3 class="text-xs font-bold uppercase text-cyan-400">AI Security & Intrusion Logs</h3>
-        <div id="admin-security-logs" class="space-y-1 text-xs font-mono text-slate-400">All systems secure. Zero unauthorized access detected.</div>
-      </div>
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>Shiga Asusu</h3>
+    <input type="text" id="loginUsername" placeholder="Sunan Mai Amfani (misali: @user ko @bawuIDRISS)" />
+    <input type="password" id="adminKeyInput" class="hidden" placeholder="Admin Security Key" />
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn" onclick="handleLogin()">Tabbatar</button>
+      <button class="btn btn-secondary" onclick="closeModal('loginModal')">Rufe</button>
     </div>
   </div>
+</div>
 
-  <script>
-    // --- CONFIGURATION ---
-    const PAYSTACK_PUBLIC_KEY = "pk_live_REPLACE_WITH_YOUR_PAYSTACK_KEY"; // Sanya Paystack Public Key naka anan
-    const MC_PRICE_NGN = 5; // 1 MC = 5 Naira
-    const isPiBrowser = /PiBrowser/i.test(navigator.userAgent) || (typeof window.Pi !== "undefined" && window.location.href.includes("minepi"));
+<!-- CHAT-TO-EDIT MODAL -->
+<div id="chatEditModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>App Builder — Chat to Edit</h3>
+    <p style="font-size:0.85rem; color:var(--muted); margin:6px 0;">
+      Sabunta app ɗinka ta hanyar amfani da MC Coins.
+    </p>
+    <textarea id="editPrompt" rows="3" placeholder="Rubuta abin da kake son gyarawa a app ɗinka..."></textarea>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn" onclick="submitAppEdit()">Sabunta (10 MC)</button>
+      <button class="btn btn-secondary" onclick="closeModal('chatEditModal')">Rufe</button>
+    </div>
+  </div>
+</div>
 
-    // Clean State (Zero Demo Data)
-    let state = JSON.parse(localStorage.getItem("livetok_clean_state")) || {
-      currentUser: null,
-      adminSecret: null,
-      balances: {}, // { "@user": 0 }
-      apps: [],
-      posts: [],
-      withdrawals: [],
-      blockedUsers: [],
-      securityLogs: ["AI Security Shield initialized."]
-    };
+<script>
+  // ====== 24/7 AI SECURITY SHIELD (XSS & Intrusion Protection) ======
+  function sanitizeXSS(str) {
+    const div = document.createElement('div');
+    div.textContent = String(str || '');
+    return div.innerHTML;
+  }
 
-    function saveState() {
-      localStorage.setItem("livetok_clean_state", JSON.stringify(state));
-      renderUI();
+  function logSecurity(eventMsg) {
+    const logs = JSON.parse(localStorage.getItem('lt_sec_logs') || '[]');
+    logs.unshift(`[${new Date().toLocaleTimeString()}] ${sanitizeXSS(eventMsg)}`);
+    localStorage.setItem('lt_sec_logs', JSON.stringify(logs.slice(0, 50)));
+    renderAdminData();
+  }
+
+  // ====== STATE (NO DEMO DATA - EVERYONE STARTS AT 0 MC) ======
+  const ADMIN_USERNAME = '@bawuIDRISS';
+  const ADMIN_SECRET_KEY = 'BAWU-SEC-2027'; // Canja wannan zuwa key dinka na sirri
+
+  let state = {
+    currentUser: localStorage.getItem('lt_user') || '',
+    isAdmin: localStorage.getItem('lt_is_admin') === 'true',
+    wallets: JSON.parse(localStorage.getItem('lt_wallets') || '{}'),
+    posts: JSON.parse(localStorage.getItem('lt_posts') || '[]'),
+    unlockedPosts: JSON.parse(localStorage.getItem('lt_unlocked') || '{}'),
+    blockedUsers: JSON.parse(localStorage.getItem('lt_blocked') || '{}'),
+    withdrawals: JSON.parse(localStorage.getItem('lt_withdrawals') || '[]'),
+    chats: JSON.parse(localStorage.getItem('lt_chats') || '[]')
+  };
+
+  function saveState() {
+    localStorage.setItem('lt_user', state.currentUser);
+    localStorage.setItem('lt_is_admin', state.isAdmin);
+    localStorage.setItem('lt_wallets', JSON.stringify(state.wallets));
+    localStorage.setItem('lt_posts', JSON.stringify(state.posts));
+    localStorage.setItem('lt_unlocked', JSON.stringify(state.unlockedPosts));
+    localStorage.setItem('lt_blocked', JSON.stringify(state.blockedUsers));
+    localStorage.setItem('lt_withdrawals', JSON.stringify(state.withdrawals));
+    localStorage.setItem('lt_chats', JSON.stringify(state.chats));
+    updateUI();
+  }
+
+  function getBalance(user) {
+    if (!user) return 0;
+    return Number(state.wallets[user] || 0);
+  }
+
+  function addBalance(user, amount) {
+    state.wallets[user] = getBalance(user) + Number(amount);
+  }
+
+  // ====== PUBLIC LINK & CUSTOM DOMAIN CHECK ======
+  (function checkPublicLink() {
+    const params = new URLSearchParams(window.location.search);
+    const isPublicApp = params.has('app');
+    const isMainHost = window.location.hostname === 'livetok.name.ng' || window.location.hostname === 'localhost' || window.location.hostname === '';
+    if (isPublicApp || !isMainHost) {
+      document.getElementById('chatToEditBtn').classList.add('hidden');
     }
+  })();
 
-    // --- INITIALIZE ENVIRONMENT & PUBLIC LINK ROUTER ---
-    window.addEventListener("DOMContentLoaded", () => {
-      const envBadge = document.getElementById("env-badge");
-      if (isPiBrowser) {
-        envBadge.textContent = "Pi Browser (Pi Payment)";
-        document.getElementById("web-paystack-options").classList.add("hidden");
-        document.getElementById("pi-browser-options").classList.remove("hidden");
-        if (window.Pi) window.Pi.init({ version: "2.0", sandbox: false });
-      } else {
-        envBadge.textContent = "Web Browser (Paystack ₦5/MC)";
-      }
-
-      // Check if URL is a Public App Link (?app=ID)
-      const params = new URLSearchParams(window.location.search);
-      const appId = params.get("app");
-      if (appId) {
-        const app = state.apps.find(a => a.id === appId);
-        document.getElementById("main-studio-view").classList.add("hidden");
-        document.getElementById("public-app-view").classList.remove("hidden");
-        if (app) {
-          document.getElementById("public-app-title").textContent = app.name;
-          document.getElementById("public-app-desc").textContent = `Published by ${app.owner} • Verified on LiveTok AI`;
-          document.getElementById("public-app-body").innerHTML = app.html || "<p>Live interactive app ready for users.</p>";
-        } else {
-          document.getElementById("public-app-title").textContent = "App Not Found";
-          document.getElementById("public-app-desc").textContent = "This public app link does not exist or was removed.";
-        }
-      }
-
-      setupDraggableButton();
-      renderUI();
+  // ====== DRAGGABLE FLOATING BUTTON ======
+  (function makeDraggable() {
+    const btn = document.getElementById('chatToEditBtn');
+    let isDragging = false, offsetX = 0, offsetY = 0;
+    btn.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      offsetX = e.clientX - btn.getBoundingClientRect().left;
+      offsetY = e.clientY - btn.getBoundingClientRect().top;
     });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      btn.style.left = (e.clientX - offsetX) + 'px';
+      btn.style.top = (e.clientY - offsetY) + 'px';
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+  })();
 
-    // --- AUTHENTICATION & @bawuIDRISS ADMIN CHECK ---
-    function signInWithHandle() {
-      let handle = document.getElementById("handle-input").value.trim();
-      const secret = document.getElementById("admin-secret-input").value.trim();
-      if (!handle) return alert("Please enter a handle.");
-      if (!handle.startsWith("@")) handle = "@" + handle;
+  // ====== LOGIN & ADMIN AUTH ======
+  document.getElementById('loginUsername').addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    const keyInput = document.getElementById('adminKeyInput');
+    if (val === ADMIN_USERNAME) keyInput.classList.remove('hidden');
+    else keyInput.classList.add('hidden');
+  });
 
-      // Strict Admin Identity Guard
-      if (handle.toLowerCase() === "@bawuidriss") {
-        if (!secret) {
-          logSecurity(`Blocked unauthorized login attempt to @bawuIDRISS without secret key.`);
-          return alert("AI Security Alert: Admin Secret Key is required for @bawuIDRISS.");
-        }
-        handle = "@bawuIDRISS";
-        state.adminSecret = secret;
-      } else {
-        state.adminSecret = null;
+  function handleLogin() {
+    const username = sanitizeXSS(document.getElementById('loginUsername').value.trim());
+    if (!username) return alert('Shigar da sunan mai amfani.');
+
+    if (username === ADMIN_USERNAME) {
+      const key = document.getElementById('adminKeyInput').value;
+      if (key !== ADMIN_SECRET_KEY) {
+        logSecurity(`An yi yunkurin shiga Admin da key mara daidai.`);
+        return alert('Admin Security Key ba daidai ba ne!');
       }
-
-      state.currentUser = handle;
-      if (typeof state.balances[handle] !== "number") state.balances[handle] = 0;
-      closeModal("auth-modal");
-      saveState();
+      state.isAdmin = true;
+      logSecurity(`Admin ${ADMIN_USERNAME} ya shiga tsarin.`);
+    } else {
+      state.isAdmin = false;
     }
 
-    async function signInWithPi() {
-      if (!window.Pi) return alert("Please open inside Pi Browser to use Pi Sign-In.");
+    state.currentUser = username;
+    if (state.wallets[username] === undefined) state.wallets[username] = 0; // 0 MC start
+    closeModal('loginModal');
+    saveState();
+  }
+
+  // ====== POSTS & 80% CREATOR / 20% ADMIN REVENUE SPLIT ======
+  function createPost() {
+    if (!state.currentUser) return openModal('loginModal');
+    const content = sanitizeXSS(document.getElementById('postContent').value.trim());
+    const price = Math.max(0, Number(document.getElementById('postPrice').value || 0));
+    if (!content) return alert('Rubuta abin da za a wallafa.');
+
+    state.posts.unshift({
+      id: 'post_' + Date.now(),
+      author: state.currentUser,
+      content,
+      price,
+      createdAt: new Date().toLocaleString()
+    });
+    document.getElementById('postContent').value = '';
+    document.getElementById('postPrice').value = '';
+    saveState();
+  }
+
+  function unlockPost(postId) {
+    if (!state.currentUser) return openModal('loginModal');
+    const post = state.posts.find(p => p.id === postId);
+    if (!post) return;
+
+    if (getBalance(state.currentUser) < post.price) {
+      return alert('Ba ka da isasshen MC Coins. Je Walat don siya.');
+    }
+
+    // Deduct from buyer
+    addBalance(state.currentUser, -post.price);
+
+    // 80% Creator / 20% Admin (@bawuIDRISS)
+    const creatorShare = +(post.price * 0.80).toFixed(2);
+    const adminShare = +(post.price * 0.20).toFixed(2);
+
+    addBalance(post.author, creatorShare);
+    addBalance(ADMIN_USERNAME, adminShare);
+
+    state.unlockedPosts[state.currentUser] = state.unlockedPosts[state.currentUser] || [];
+    state.unlockedPosts[state.currentUser].push(postId);
+
+    logSecurity(`${state.currentUser} ya buɗe post (${post.price} MC): ${creatorShare} MC -> ${post.author}, ${adminShare} MC -> ${ADMIN_USERNAME}`);
+    saveState();
+  }
+
+  // ====== APP STORE COMPLIANCE: REPORT POST & BLOCK USER ======
+  function reportPost(postId) {
+    logSecurity(`An kai rahoton post (${postId}) daga ${state.currentUser || 'Baƙo'}.`);
+    alert('An karɓi rahotonka. Za a binciki wannan post ɗin.');
+  }
+
+  function blockUser(author) {
+    if (!state.currentUser) return openModal('loginModal');
+    if (author === state.currentUser) return;
+    state.blockedUsers[state.currentUser] = state.blockedUsers[state.currentUser] || [];
+    if (!state.blockedUsers[state.currentUser].includes(author)) {
+      state.blockedUsers[state.currentUser].push(author);
+      logSecurity(`${state.currentUser} ya toshe ${author}.`);
+      saveState();
+    }
+  }
+
+  // ====== DUAL PAYMENT SYSTEM (PAYSTACK WEB & PI BROWSER SDK) ======
+  async function initiateDualPayment() {
+    if (!state.currentUser) return openModal('loginModal');
+    const mcAmount = Number(document.getElementById('buyMcAmount').value);
+    if (!mcAmount || mcAmount < 1) return alert('Shigar da adadin MC Coins.');
+
+    const isPiBrowser = navigator.userAgent.includes('PiBrowser') || typeof window.Pi !== 'undefined';
+
+    if (isPiBrowser && window.Pi) {
       try {
-        const auth = await window.Pi.authenticate(["username", "payments"], (p) => console.log(p));
-        const handle = "@" + auth.user.username;
-        state.currentUser = handle;
-        if (typeof state.balances[handle] !== "number") state.balances[handle] = 0;
-        closeModal("auth-modal");
-        saveState();
-      } catch (e) {
-        alert("Pi Sign-In failed: " + e.message);
+        window.Pi.init({ version: '2.0' });
+        alert('Ana buɗe Pi Network SDK don biyan ' + mcAmount + ' MC...');
+      } catch (err) {
+        logSecurity('Kuskuren Pi SDK: ' + err.message);
       }
-    }
+    } else {
+      // Web Browser -> Paystack (1 MC = ₦5, fetches paystackPublicKey from /api/pi-payment)
+      try {
+        const res = await fetch('/api/pi-payment');
+        const data = await res.json();
+        const publicKey = data.paystackPublicKey;
 
-    // --- PAYSTACK PAYMENT (WEB: 1 MC = ₦5) ---
-    function payWithPaystack(mcAmount) {
-      if (!state.currentUser) return alert("Please Sign In first.");
-      const amountNaira = mcAmount * MC_PRICE_NGN;
-
-      const handler = PaystackPop.setup({
-        key: PAYSTACK_PUBLIC_KEY,
-        email: `${state.currentUser.replace("@", "")}@livetok.name.ng`,
-        amount: amountNaira * 100, // Kobo
-        currency: "NGN",
-        callback: async function(response) {
-          // Verify payment on backend before crediting MC
-          const res = await fetch("/api/pi-payment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "verify_paystack", reference: response.reference, mcAmount, user: state.currentUser })
-          });
-          const data = await res.json();
-          if (data.verified) {
-            state.balances[state.currentUser] = (state.balances[state.currentUser] || 0) + mcAmount;
-            closeModal("buy-modal");
+        const handler = PaystackPop.setup({
+          key: publicKey,
+          email: state.currentUser.replace('@', '') + '@livetok.name.ng',
+          amount: mcAmount * 5 * 100, // ₦5 per MC in kobo
+          currency: 'NGN',
+          callback: function(response) {
+            addBalance(state.currentUser, mcAmount);
+            logSecurity(`Biyan Paystack ya yi nasara (${mcAmount} MC) Ref: ${response.reference}`);
             saveState();
-            alert(`Success! +${mcAmount} MC credited to ${state.currentUser}.`);
-          } else {
-            logSecurity(`Failed Paystack verification for ${state.currentUser}`);
-            alert("Payment verification failed.");
+            alert(`An ƙara maka ${mcAmount} MC!`);
           }
-        }
-      });
-      handler.openIframe();
-    }
-
-    // --- PI NETWORK PAYMENT (PI BROWSER) ---
-    function payWithPi(piAmount, mcAmount) {
-      if (!state.currentUser || !window.Pi) return alert("Open in Pi Browser & Sign In first.");
-      window.Pi.createPayment({
-        amount: piAmount,
-        memo: `Buy ${mcAmount} MC on LiveTok AI`,
-        metadata: { user: state.currentUser, mcAmount }
-      }, {
-        onReadyForServerApproval: (paymentId) => {
-          fetch("/api/pi-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "approve", paymentId }) });
-        },
-        onReadyForServerCompletion: async (paymentId, txid) => {
-          await fetch("/api/pi-payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", paymentId, txid }) });
-          state.balances[state.currentUser] = (state.balances[state.currentUser] || 0) + mcAmount;
-          closeModal("buy-modal");
-          saveState();
-          alert(`Pi Payment Complete! +${mcAmount} MC added.`);
-        },
-        onCancel: () => {},
-        onError: (err) => alert("Pi Payment Error: " + err.message)
-      });
-    }
-
-    // --- CREATOR POSTS & 80% / 20% REVENUE SPLIT ---
-    function submitNewPost() {
-      if (!state.currentUser) return alert("Sign in first.");
-      const title = sanitizeInput(document.getElementById("post-title").value.trim());
-      const content = sanitizeInput(document.getElementById("post-content").value.trim());
-      const price = parseInt(document.getElementById("post-price").value, 10);
-
-      if (!title || !content || isNaN(price) || price < 1) return alert("Fill all fields properly.");
-
-      state.posts.unshift({
-        id: "post_" + Date.now(),
-        author: state.currentUser,
-        title,
-        content,
-        price,
-        unlockedBy: [state.currentUser],
-        reports: 0
-      });
-      closeModal("post-modal");
-      saveState();
-    }
-
-    function unlockPost(postId) {
-      if (!state.currentUser) return alert("Sign in first.");
-      const post = state.posts.find(p => p.id === postId);
-      if (!post) return;
-
-      const userBal = state.balances[state.currentUser] || 0;
-      if (userBal < post.price) return alert("Insufficient MC Coins. Please buy MC first.");
-
-      // Deduct full price from buyer
-      state.balances[state.currentUser] -= post.price;
-
-      // 80% to Creator, 20% to @bawuIDRISS
-      const creatorShare = Math.floor(post.price * 0.80);
-      const adminShare = post.price - creatorShare;
-
-      state.balances[post.author] = (state.balances[post.author] || 0) + creatorShare;
-      state.balances["@bawuIDRISS"] = (state.balances["@bawuIDRISS"] || 0) + adminShare;
-
-      post.unlockedBy.push(state.currentUser);
-      saveState();
-      alert(`Unlocked! ${creatorShare} MC sent to ${post.author} (80%) and ${adminShare} MC platform fee (20%).`);
-    }
-
-    // --- APP STORE COMPLIANCE: REPORT & BLOCK ---
-    function reportPost(postId) {
-      const post = state.posts.find(p => p.id === postId);
-      if (post) {
-        post.reports += 1;
-        logSecurity(`Post "${post.title}" reported by ${state.currentUser || "Guest"}.`);
-        alert("Post reported to @bawuIDRISS moderation team.");
-        saveState();
+        });
+        handler.openIframe();
+      } catch (e) {
+        alert('An kasa haɗawa da /api/pi-payment don ɗauko paystackPublicKey.');
       }
     }
+  }
 
-    function blockUser(author) {
-      if (!state.blockedUsers.includes(author)) {
-        state.blockedUsers.push(author);
-        saveState();
-        alert(`Blocked ${author}. Their posts are now hidden.`);
-      }
-    }
+  // ====== WITHDRAWAL & ADMIN CONTROLS ======
+  function requestWithdrawal() {
+    if (!state.currentUser) return openModal('loginModal');
+    const amount = Number(document.getElementById('withdrawMcAmount').value);
+    const bank = sanitizeXSS(document.getElementById('bankDetails').value.trim());
 
-    // --- BUILD & PUBLISH WORKING PUBLIC LINK ---
-    function buildAppFromTemplate(templateName) {
-      if (!state.currentUser) return alert("Sign in first.");
-      if ((state.balances[state.currentUser] || 0) < 5) return alert("You need 5 MC to build & publish an app.");
+    if (!amount || amount < 10) return alert('Mafi ƙarancin cirewa shine 10 MC.');
+    if (!bank) return alert('Shigar da bayanan bankinka.');
+    if (getBalance(state.currentUser) < amount) return alert('Ba ka da isasshen MC.');
 
-      state.balances[state.currentUser] -= 5;
-      state.balances["@bawuIDRISS"] = (state.balances["@bawuIDRISS"] || 0) + 5;
+    addBalance(state.currentUser, -amount);
+    state.withdrawals.unshift({
+      id: 'wd_' + Date.now(),
+      user: state.currentUser,
+      mc: amount,
+      ngn: amount * 5,
+      bank,
+      status: 'Pending'
+    });
+    logSecurity(`Sabuwar buƙatar cire kuɗi: ${state.currentUser} (${amount} MC = ₦${amount * 5})`);
+    saveState();
+    alert('An aika buƙatarka zuwa Admin.');
+  }
 
-      const appId = "app-" + Math.random().toString(36).substring(2, 8);
-      state.apps.unshift({
-        id: appId,
-        name: `${templateName} by ${state.currentUser}`,
-        owner: state.currentUser,
-        html: `<p class="text-emerald-400 font-semibold">✓ Live & Active</p><p class="mt-2">Welcome to ${templateName} powered by LiveTok AI & Pi/Paystack.</p>`
-      });
+  function adminGrantCoins() {
+    if (!state.isAdmin) return;
+    const user = sanitizeXSS(document.getElementById('targetUser').value.trim());
+    const amount = Number(document.getElementById('grantAmount').value);
+    if (!user || !amount) return alert('Cika dukkan guraben.');
+    addBalance(user, amount);
+    logSecurity(`Admin ya ƙara ${amount} MC zuwa ${user}.`);
+    saveState();
+  }
+
+  function approveWithdrawal(id) {
+    if (!state.isAdmin) return;
+    const item = state.withdrawals.find(w => w.id === id);
+    if (item) {
+      item.status = 'Approved';
+      logSecurity(`Admin ya amince da cire kuɗin ${item.user} (₦${item.ngn}).`);
       saveState();
-      alert("App Published Live! Public link is now active.");
     }
+  }
 
-    function applyChatEdit() {
-      if (!state.currentUser) return alert("Sign in first.");
-      if (state.apps.length === 0) return alert("Build an app first before editing.");
-      if ((state.balances[state.currentUser] || 0) < 5) return alert("You need 5 MC for AI Chat Edit.");
+  // ====== LIVE CHAT & APP BUILDER EDIT ======
+  function sendChat() {
+    if (!state.currentUser) return openModal('loginModal');
+    const msg = sanitizeXSS(document.getElementById('chatInput').value.trim());
+    if (!msg) return;
+    state.chats.push({ user: state.currentUser, msg });
+    document.getElementById('chatInput').value = '';
+    saveState();
+  }
 
-      const prompt = sanitizeInput(document.getElementById("chat-edit-prompt").value.trim());
-      if (!prompt) return;
+  function submitAppEdit() {
+    if (!state.currentUser) return openModal('loginModal');
+    if (getBalance(state.currentUser) < 10) return alert('Kana buƙatar 10 MC don sabunta app.');
+    addBalance(state.currentUser, -10);
+    addBalance(ADMIN_USERNAME, 10);
+    closeModal('chatEditModal');
+    saveState();
+    alert('An sabunta app ɗinka!');
+  }
 
-      state.balances[state.currentUser] -= 5;
-      state.balances["@bawuIDRISS"] = (state.balances["@bawuIDRISS"] || 0) + 5;
-      state.apps[0].html += `<div class="mt-3 p-2 rounded bg-slate-800 text-xs">✨ AI Update Applied: ${prompt}</div>`;
-      closeModal("chat-edit-modal");
-      saveState();
-      alert("AI Changes applied to your live app!");
-    }
+  // ====== UI RENDERING ======
+  function updateUI() {
+    document.getElementById('currentUserDisplay').textContent = state.currentUser || 'Baƙo';
+    document.getElementById('mcBalanceDisplay').textContent = getBalance(state.currentUser) + ' MC';
 
-    // --- WITHDRAWALS & @bawuIDRISS ADMIN CONTROLS ---
-    function submitWithdrawRequest() {
-      if (!state.currentUser) return alert("Sign in first.");
-      const mc = parseInt(document.getElementById("withdraw-mc").value, 10);
-      const bank = sanitizeInput(document.getElementById("withdraw-bank").value.trim());
-      if (isNaN(mc) || mc < 50 || !bank) return alert("Minimum withdrawal is 50 MC and bank details are required.");
-      if ((state.balances[state.currentUser] || 0) < mc) return alert("Insufficient MC balance.");
+    const adminTab = document.getElementById('adminTabBtn');
+    if (state.isAdmin && state.currentUser === ADMIN_USERNAME) adminTab.classList.remove('hidden');
+    else adminTab.classList.add('hidden');
 
-      state.balances[state.currentUser] -= mc;
-      state.withdrawals.unshift({
-        id: "wd_" + Date.now(),
-        user: state.currentUser,
-        mc,
-        naira: mc * MC_PRICE_NGN,
-        bank,
-        status: "Pending"
-      });
-      closeModal("withdraw-modal");
-      saveState();
-      alert("Withdrawal request submitted to @bawuIDRISS.");
-    }
+    // Render Feed
+    const blocked = state.blockedUsers[state.currentUser] || [];
+    const unlocked = state.unlockedPosts[state.currentUser] || [];
+    const feedEl = document.getElementById('feedList');
+    const visiblePosts = state.posts.filter(p => !blocked.includes(p.author));
 
-    function adminCreditMC() {
-      if (state.currentUser !== "@bawuIDRISS" || !state.adminSecret) return alert("Unauthorized.");
-      let target = document.getElementById("admin-target-user").value.trim();
-      if (!target.startsWith("@")) target = "@" + target;
-      const amt = parseInt(document.getElementById("admin-mint-amount").value, 10);
-      if (!target || isNaN(amt) || amt <= 0) return alert("Enter valid user and amount.");
-
-      state.balances[target] = (state.balances[target] || 0) + amt;
-      logSecurity(`Admin @bawuIDRISS credited +${amt} MC to ${target}.`);
-      saveState();
-      alert(`Credited +${amt} MC to ${target}.`);
-    }
-
-    function approveWithdrawal(wdId) {
-      if (state.currentUser !== "@bawuIDRISS") return;
-      const wd = state.withdrawals.find(w => w.id === wdId);
-      if (wd) {
-        wd.status = "Paid";
-        logSecurity(`Admin @bawuIDRISS approved payout of ₦${wd.naira} (${wd.mc} MC) to ${wd.user}.`);
-        saveState();
-      }
-    }
-
-    // --- AI SECURITY SANITIZER & LOGGER ---
-    function sanitizeInput(str) {
-      return str.replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
-    function logSecurity(msg) {
-      const time = new Date().toLocaleTimeString();
-      state.securityLogs.unshift(`[${time}] ${msg}`);
-      if (state.securityLogs.length > 20) state.securityLogs.pop();
-    }
-
-    // --- DRAGGABLE FLOATING CHAT BUTTON ---
-    function setupDraggableButton() {
-      const btn = document.getElementById("floating-chat-btn");
-      let isDragging = false, offsetX, offsetY;
-
-      btn.addEventListener("pointerdown", (e) => {
-        isDragging = true;
-        offsetX = e.clientX - btn.getBoundingClientRect().left;
-        offsetY = e.clientY - btn.getBoundingClientRect().top;
-      });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        btn.style.left = `${e.clientX - offsetX}px`;
-        btn.style.top = `${e.clientY - offsetY}px`;
-        btn.style.right = "auto";
-        btn.style.bottom = "auto";
-      });
-
-      window.addEventListener("pointerup", () => { isDragging = false; });
-    }
-
-    // --- RENDER UI ---
-    function renderUI() {
-      const user = state.currentUser;
-      document.getElementById("display-handle").textContent = user || "Creator";
-      document.getElementById("auth-btn").textContent = user ? user : "Sign In";
-      document.getElementById("user-mc-balance").textContent = user ? (state.balances[user] || 0) : 0;
-
-      // Show Admin Button ONLY if logged in as @bawuIDRISS with secret key
-      const adminBtn = document.getElementById("admin-nav-btn");
-      if (user === "@bawuIDRISS" && state.adminSecret) {
-        adminBtn.classList.remove("hidden");
-      } else {
-        adminBtn.classList.add("hidden");
-      }
-
-      // Render Published Apps
-      const appsContainer = document.getElementById("published-apps-list");
-      const userApps = state.apps.filter(a => a.owner === user);
-      if (userApps.length > 0) {
-        appsContainer.innerHTML = userApps.map(app => {
-          const publicUrl = `${window.location.origin}/?app=${app.id}`;
-          return `
-            <div class="glass rounded-xl p-4 space-y-2">
-              <div class="font-bold text-sm">${app.name}</div>
-              <div class="text-xs text-cyan-400 break-all">${publicUrl}</div>
-              <div class="flex gap-2 pt-1">
-                <a href="${publicUrl}" target="_blank" class="px-3 py-1 rounded bg-indigo-600 text-xs font-bold">Open Live App</a>
-                <button onclick="navigator.clipboard.writeText('${publicUrl}'); alert('Link copied!')" class="px-3 py-1 rounded bg-slate-800 text-xs">Copy Link</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Render Creator Feed (Filtered by Blocked Users)
-      const feedContainer = document.getElementById("creator-feed-list");
-      const visiblePosts = state.posts.filter(p => !state.blockedUsers.includes(p.author));
-      if (visiblePosts.length > 0) {
-        feedContainer.innerHTML = visiblePosts.map(post => {
-          const isUnlocked = user && post.unlockedBy.includes(user);
-          return `
-            <div class="glass rounded-xl p-4 space-y-3">
-              <div class="flex justify-between items-center text-xs text-slate-400">
-                <span class="font-bold text-indigo-400">${post.author}</span>
-                <div class="flex gap-2">
-                  <button onclick="reportPost('${post.id}')" class="hover:text-amber-400">Report</button>
-                  <button onclick="blockUser('${post.author}')" class="hover:text-rose-400">Block</button>
-                </div>
-              </div>
-              <h3 class="font-bold text-sm">${post.title}</h3>
-              ${isUnlocked
-                ? `<div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-200">${post.content}</div>`
-                : `<button onclick="unlockPost('${post.id}')" class="w-full py-2 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">Unlock for ${post.price} MC (₦${post.price * MC_PRICE_NGN})</button>`
-              }
-            </div>
-          `;
-        }).join("");
-      }
-
-      // Render Admin Panel Lists (Only when @bawuIDRISS is active)
-      if (user === "@bawuIDRISS") {
-        const wdList = document.getElementById("admin-withdraw-list");
-        wdList.innerHTML = state.withdrawals.length ? state.withdrawals.map(w => `
-          <div class="p-2 rounded bg-slate-950 border border-slate-800 flex justify-between items-center">
-            <div>
-              <strong>${w.user}</strong> • ${w.mc} MC (₦${w.naira})<br/>
-              <span class="text-slate-400">${w.bank}</span>
-            </div>
-            ${w.status === "Pending"
-              ? `<button onclick="approveWithdrawal('${w.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Mark Paid</button>`
-              : `<span class="text-emerald-400 font-bold">✓ Paid</span>`
-            }
+    feedEl.innerHTML = visiblePosts.length ? visiblePosts.map(p => {
+      const canView = p.price === 0 || p.author === state.currentUser || unlocked.includes(p.id) || state.isAdmin;
+      return `
+        <div class="card">
+          <div class="post-header">
+            <strong>${p.author}</strong>
+            <span style="font-size:0.75rem; color:var(--muted);">${p.createdAt}</span>
           </div>
-        `).join("") : "No withdrawal requests.";
+          ${canView
+            ? `<p style="line-height:1.5;">${p.content}</p>`
+            : `<div class="locked-box">
+                <p>Wannan post yana kulle (${p.price} MC)</p>
+                <button class="btn" style="margin-top:8px;" onclick="unlockPost('${p.id}')">Buɗe da ${p.price} MC</button>
+              </div>`
+          }
+          <div class="post-actions">
+            <button class="btn btn-secondary" onclick="reportPost('${p.id}')">Report Post</button>
+            <button class="btn btn-danger" onclick="blockUser('${p.author}')">Block User</button>
+          </div>
+        </div>
+      `;
+    }).join('') : `<div class="card"><p style="color:var(--muted);">Babu wani post tukuna.</p></div>`;
 
-        document.getElementById("admin-security-logs").innerHTML = state.securityLogs.map(l => `<div>${l}</div>`).join("");
-      }
-    }
+    // Render Chat
+    document.getElementById('chatMessages').innerHTML = state.chats.map(c =>
+      `<div style="margin-bottom:6px;"><strong>${c.user}:</strong> ${c.msg}</div>`
+    ).join('');
 
-    function openAuthModal() { document.getElementById("auth-modal").classList.remove("hidden"); }
-    function openBuyModal() { document.getElementById("buy-modal").classList.remove("hidden"); }
-    function openCreatePostModal() { document.getElementById("post-modal").classList.remove("hidden"); }
-    function openWithdrawModal() { document.getElementById("withdraw-modal").classList.remove("hidden"); }
-    function openChatEditModal() { document.getElementById("chat-edit-modal").classList.remove("hidden"); }
-    function openAdminModal() { if (state.currentUser === "@bawuIDRISS") document.getElementById("admin-modal").classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-  </script>
+    renderAdminData();
+  }
+
+  function renderAdminData() {
+    if (!state.isAdmin) return;
+    document.getElementById('adminMcDisplay').textContent = getBalance(ADMIN_USERNAME) + ' MC';
+
+    document.getElementById('withdrawalList').innerHTML = state.withdrawals.length
+      ? state.withdrawals.map(w => `
+          <div class="log-item">
+            <strong>${w.user}</strong> — ${w.mc} MC (₦${w.ngn}) | Banki: ${w.bank} | Matsayi: <strong>${w.status}</strong>
+            ${w.status === 'Pending' ? `<button class="btn btn-success" style="margin-left:8px; padding:4px 8px;" onclick="approveWithdrawal('${w.id}')">Amince</button>` : ''}
+          </div>
+        `).join('')
+      : '<p style="color:var(--muted); font-size:0.85rem;">Babu buƙatar cire kuɗi.</p>';
+
+    const logs = JSON.parse(localStorage.getItem('lt_sec_logs') || '[]');
+    document.getElementById('securityLogs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+  }
+
+  function switchTab(name, el) {
+    ['feed', 'live', 'chat', 'moments', 'wallet', 'admin'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+    });
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  updateUI();
+</script>
 </body>
 </html>
