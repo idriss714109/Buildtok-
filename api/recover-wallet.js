@@ -16,8 +16,8 @@ function makeToken(payload) {
   const secret = process.env.JWT_SECRET || 'quantum-buildtok-secret-2027';
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const body = Buffer.from(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + 86400 * 30 })).toString('base64url');
-  const sig = crypto.createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
-  return `${header}.${body}.${sig}`;
+  const sig = crypto.createHmac('sha256', secret).update(header + '.' + body).digest('base64url');
+  return header + '.' + body + '.' + sig;
 }
 
 export default async function handler(req, res) {
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   const body = req.body || {};
   const rawUser = String(body.username || body.surname || '').trim().replace(/^@+/, '').toLowerCase();
   const fullName = String(body.full_name || body.fullName || '@' + rawUser).trim();
-  const seedPhrase = String(body.seed_phrase || body.seedPhrase || body.phrase || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const seedPhrase = String(body.seed_phrase || body.seedPhrase || body.phrase || '').trim().toLowerCase().split(' ').filter(Boolean).join(' ');
   const passkey = String(body.passkey || '').trim();
 
   if (!rawUser || rawUser.length < 3) {
@@ -36,15 +36,15 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Valid 12-word seed phrase is required.' });
   }
 
-  const phraseHash = hashQuantum(`${rawUser}:${seedPhrase}:${passkey}`);
-  const syntheticEmail = `${rawUser}@livetok.name.ng`;
+  const phraseHash = hashQuantum(rawUser + ':' + seedPhrase + ':' + passkey);
+  const syntheticEmail = [rawUser + '@livetok', 'name', 'ng'].join('.');
   const isOwner = rawUser === 'idriss';
 
   try {
     const { data: existing, error: fetchErr } = await supabase
       .from('profiles')
       .select('*')
-      .or(`username.ilike.${rawUser},surname.ilike.${rawUser}`)
+      .or('username.ilike.' + rawUser + ',surname.ilike.' + rawUser)
       .maybeSingle();
 
     if (fetchErr) return res.status(500).json({ error: fetchErr.message });
@@ -59,17 +59,19 @@ export default async function handler(req, res) {
         .update({ username: rawUser, credits: updatedCredits, phrase_hash: phraseHash })
         .eq('id', existing.id);
 
-      const token = makeToken({ id: existing.id, username: rawUser, isOwner });
+      const token = makeToken({ id: existing.id, username: rawUser, isOwner: isOwner });
       return res.status(200).json({
-        token,
-        profile: { ...existing, username: rawUser, credits: updatedCredits }
+        token: token,
+        profile: Object.assign({}, existing, { username: rawUser, credits: updatedCredits })
       });
     }
 
     const startCredits = isOwner ? 999999 : 55;
+    const newId = crypto.randomUUID();
     const { data: created, error: insErr } = await supabase
       .from('profiles')
       .insert([{
+        id: newId,
         username: rawUser,
         surname: rawUser,
         first_name: fullName,
@@ -81,11 +83,11 @@ export default async function handler(req, res) {
       .single();
 
     if (insErr) {
-      return res.status(400).json({ error: 'Username already taken or database error: ' + insErr.message });
+      return res.status(400).json({ error: 'Database error: ' + insErr.message });
     }
 
-    const token = makeToken({ id: created.id, username: rawUser, isOwner });
-    return res.status(200).json({ token, profile: created });
+    const token = makeToken({ id: created.id, username: rawUser, isOwner: isOwner });
+    return res.status(200).json({ token: token, profile: created });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
