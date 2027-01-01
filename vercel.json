@@ -1,18 +1,22 @@
 {
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
       "source": "/",
       "has": [
         {
           "type": "host",
-          "value": "(?<slug>[^.]+)\\.livetok\\.name\\.ng"
+          "value": "(?<slug>(?!www\\.)[^.]+)\\.livetok\\.name\\.ng"
         }
       ],
       "destination": "/api/app?slug=:slug"
     },
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
