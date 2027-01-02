@@ -1,27 +1,18 @@
 {
-  "functions": {
-    "api/*.js": {
-      "maxDuration": 60
-    }
-  },
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
-      "source": "/",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
-          "value": "(?<slug>(?!www\\.)[^.]+)\\.livetok\\.name\\.ng"
+          "value": "(?<slug>[^.]+)\\.livetok\\.name\\.ng"
         }
       ],
-      "destination": "/api/app?slug=:slug"
+      "destination": "/api/app?slug=$slug"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/app/:slug",
+      "destination": "/api/app?slug=:slug"
     }
   ]
 }
