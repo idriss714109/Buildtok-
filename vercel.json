@@ -5,7 +5,27 @@
       "has": [
         {
           "type": "host",
-          "value": "(?<slug>[^.]+)\\.livetok\\.name\\.ng"
+          "value": "^(www\\.)?livetok\\.name\\.ng$"
+        }
+      ],
+      "destination": "/api/app?slug=livetok"
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^build\\.livetok\\.name\\.ng$"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<slug>(?!www$|build$)[^.]+)\\.livetok\\.name\\.ng"
         }
       ],
       "destination": "/api/app?slug=$slug"
